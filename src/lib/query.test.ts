@@ -22,6 +22,7 @@ function garment(partial: Partial<Garment> & { inventoryCode: string }): Garment
     regionSlug: "paloc",
     size: "M",
     color: "Piros",
+    label: null,
     condition: "good",
     status: "available",
     loanedTo: null,

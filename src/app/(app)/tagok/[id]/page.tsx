@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -9,16 +9,35 @@ import { DueDate } from "@/components/ui/due-date";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n/hu";
-import { garmentsForMember, garmentTypeName, members, regionName } from "@/lib/mock-data";
+import { can } from "@/lib/permissions";
+import { readParam, type RawSearchParams } from "@/lib/query";
+import type { ErrorKey } from "@/lib/result";
+import { setMemberActiveAction } from "@/server/actions/member.actions";
+import { getActor } from "@/server/auth/session";
+import { garmentsForMember } from "@/server/services/garments";
+import { getMember } from "@/server/services/members";
+import { regionName, typeName } from "@/server/services/taxonomy";
 
-export default async function MemberDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function MemberDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<RawSearchParams>;
+}) {
+  const actor = await getActor();
+  if (!actor || !can(actor.role, "member:read")) redirect("/attekintes");
+
   const { id } = await params;
-  const member = members.find((item) => item.id === id);
+  const member = getMember(id);
 
   if (!member) {
     notFound();
   }
 
+  const errorKey = readParam(await searchParams, "hiba");
+  const errorMessage = errorKey ? t.errors[errorKey as ErrorKey] : null;
+  const canWrite = actor ? can(actor.role, "member:write") : false;
   const owned = garmentsForMember(member.id);
 
   return (
@@ -27,11 +46,25 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
         title={member.name}
         description={`${member.id} · ${t.members.since}: ${formatDate(member.memberSince)}`}
         action={
-          <Link href="/tagok" className={buttonClass("ghost")}>
-            {t.common.back}
-          </Link>
+          <>
+            <Link href="/tagok" className={buttonClass("ghost")}>
+              {t.common.back}
+            </Link>
+            {canWrite ? (
+              <Link href={`/tagok/${member.id}/szerkesztes`} className={buttonClass("secondary")}>
+                {t.members.editTitle}
+              </Link>
+            ) : null}
+          </>
         }
       />
+
+      {errorMessage ? (
+        <p role="alert" className="mb-3 rounded-sm border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
+          {errorMessage}
+        </p>
+      ) : null}
+
 
       <div className="grid gap-4 xl:grid-cols-[1fr_2fr]">
         <Card>
@@ -39,18 +72,32 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
           <CardBody>
             <dl className="text-sm">
               <div className="flex justify-between gap-4 border-b border-line py-2">
-                <dt className="text-ink-muted">{t.auth.email}</dt>
+                <dt className="text-ink-muted">{t.columns.email}</dt>
                 <dd className="text-ink">{member.email}</dd>
               </div>
               <div className="flex justify-between gap-4 border-b border-line py-2">
-                <dt className="text-ink-muted">Telefon</dt>
+                <dt className="text-ink-muted">{t.columns.phone}</dt>
                 <dd className="tabular-nums text-ink">{member.phone}</dd>
               </div>
               <div className="flex justify-between gap-4 py-2">
-                <dt className="text-ink-muted">Azonosító</dt>
+                <dt className="text-ink-muted">{t.taxonomy.code}</dt>
                 <dd className="tabular-nums text-ink">{member.id}</dd>
               </div>
             </dl>
+
+            {canWrite ? (
+              <form action={setMemberActiveAction} className="mt-4 border-t border-line pt-3">
+                <input type="hidden" name="id" value={member.id} />
+                <input type="hidden" name="active" value={member.active ? "false" : "true"} />
+                <button
+                  type="submit"
+                  className={buttonClass(member.active ? "danger" : "secondary", "sm")}
+                >
+                  {member.active ? t.members.deactivate : t.members.activate}
+                </button>
+                <p className="mt-1.5 text-xs text-ink-muted">{t.members.deactivateHint}</p>
+              </form>
+            ) : null}
           </CardBody>
         </Card>
 
@@ -85,7 +132,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
                       </Link>
                     </Td>
                     <Td>
-                      {garmentTypeName(garment.typeCode)} · {regionName(garment.regionSlug)}
+                      {typeName(garment.typeCode)} · {regionName(garment.regionSlug)}
                     </Td>
                     <Td className="text-ink-muted">
                       <DueDate value={garment.dueAt} />

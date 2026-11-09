@@ -7,8 +7,7 @@ import { IconChevronLeft, IconChevronRight } from "@/components/ui/icons";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { t } from "@/lib/i18n/hu";
-import { garmentTypeName, regionName } from "@/lib/mock-data";
-import type { Garment } from "@/lib/types";
+import type { Garment, GarmentType, Region } from "@/lib/types";
 import { buildQueryString, type GarmentQuery, type SortKey } from "@/lib/query";
 
 function SortHeader({
@@ -43,7 +42,17 @@ function SortHeader({
  * mobilon ugyanaz az adat két soros, sűrű listaelemként – nem nagy kártyákként,
  * mert a lényeg a gyors áttekintés és a keresés.
  */
-export function GarmentTable({ rows, query }: { rows: readonly Garment[]; query: GarmentQuery }) {
+export interface GarmentTableProps {
+  rows: readonly Garment[];
+  query: GarmentQuery;
+  types: readonly GarmentType[];
+  regions: readonly Region[];
+}
+
+export function GarmentTable({ rows, query, types, regions }: GarmentTableProps) {
+  const typeName = (code: string) => types.find((type) => type.code === code)?.name ?? code;
+  const regionLabel = (slug: string) => regions.find((region) => region.slug === slug)?.name ?? slug;
+
   if (rows.length === 0) {
     return (
       <div className="rounded-md border border-line bg-surface">
@@ -70,7 +79,7 @@ export function GarmentTable({ rows, query }: { rows: readonly Garment[]; query:
               </Th>
               <Th>{t.columns.region}</Th>
               <Th>{t.columns.size}</Th>
-              <Th>{t.columns.color}</Th>
+              <Th>{t.columns.label}</Th>
               <Th>{t.columns.condition}</Th>
               <Th>{t.columns.status}</Th>
               <Th className="text-right">{t.columns.value}</Th>
@@ -87,10 +96,10 @@ export function GarmentTable({ rows, query }: { rows: readonly Garment[]; query:
                     {garment.inventoryCode}
                   </Link>
                 </Td>
-                <Td>{garmentTypeName(garment.typeCode)}</Td>
-                <Td className="text-ink-muted">{regionName(garment.regionSlug)}</Td>
-                <Td className="tabular-nums">{garment.size}</Td>
-                <Td className="text-ink-muted">{garment.color}</Td>
+                <Td>{typeName(garment.typeCode)}</Td>
+                <Td className="text-ink-muted">{regionLabel(garment.regionSlug)}</Td>
+                <Td className="tabular-nums">{garment.size ?? "–"}</Td>
+                <Td className="text-ink-muted">{garment.label ?? garment.color ?? "–"}</Td>
                 <Td>
                   <ConditionBadge condition={garment.condition} />
                 </Td>
@@ -124,8 +133,9 @@ export function GarmentTable({ rows, query }: { rows: readonly Garment[]; query:
                 />
               </div>
               <p className="mt-0.5 text-xs text-ink-muted">
-                {garmentTypeName(garment.typeCode)} · {regionName(garment.regionSlug)} ·{" "}
-                {garment.size} · {garment.color}
+                {typeName(garment.typeCode)} · {regionLabel(garment.regionSlug)}
+                {garment.size ? ` · ${garment.size}` : ""}
+                {garment.label ? ` · ${garment.label}` : ""}
               </p>
             </Link>
           </li>

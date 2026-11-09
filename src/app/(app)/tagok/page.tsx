@@ -1,24 +1,33 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/form";
-import { IconSearch } from "@/components/ui/icons";
+import { buttonClass } from "@/components/ui/button";
+import { LiveSearch } from "@/components/ui/live-search";
+import { IconPlus } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { formatDate, formatNumber } from "@/lib/format";
 import { t } from "@/lib/i18n/hu";
-import { garmentsForMember, members } from "@/lib/mock-data";
-import { fold, type RawSearchParams } from "@/lib/query";
+import { can } from "@/lib/permissions";
+import { fold, readParam, type RawSearchParams } from "@/lib/query";
+import { getActor } from "@/server/auth/session";
+import { garmentsForMember } from "@/server/services/garments";
+import { listMembers } from "@/server/services/members";
+
 
 export default async function MembersPage({
   searchParams,
 }: {
   searchParams: Promise<RawSearchParams>;
 }) {
+  const actor = await getActor();
+  if (!actor || !can(actor.role, "member:read")) redirect("/attekintes");
+
   const params = await searchParams;
-  const raw = params.q;
-  const search = (Array.isArray(raw) ? raw[0] ?? "" : raw ?? "").trim();
+  const search = readParam(params, "q").trim();
   const needle = fold(search);
 
+  const members = listMembers();
   const rows = members.filter((member) =>
     needle ? fold(`${member.name} ${member.email} ${member.id}`).includes(needle) : true,
   );
@@ -28,24 +37,24 @@ export default async function MembersPage({
       <PageHeader
         title={t.members.title}
         description={`${formatNumber(rows.length)} ${t.common.results} · ${t.members.subtitle}`}
+        action={
+          actor && can(actor.role, "member:write") ? (
+            <Link href="/tagok/uj" className={buttonClass("primary", "md", "gap-1.5")}>
+              <IconPlus width={18} height={18} />
+              {t.members.newTitle}
+            </Link>
+          ) : null
+        }
       />
 
       <form action="/tagok" method="get" className="rounded-md border border-line bg-surface p-3">
-        <div className="relative max-w-[420px]">
-          <IconSearch
-            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted"
-            width={16}
-            height={16}
-          />
-          <Input
-            id="q"
-            name="q"
-            defaultValue={search}
-            placeholder="Név, e-mail vagy azonosító"
-            className="pl-9"
-            aria-label={t.common.search}
-          />
-        </div>
+        <LiveSearch
+          id="q"
+          className="max-w-[420px]"
+          defaultValue={search}
+          placeholder="Név, e-mail vagy azonosító"
+          ariaLabel={t.common.search}
+        />
       </form>
 
       <div className="mt-3 overflow-hidden rounded-md border border-line bg-surface">

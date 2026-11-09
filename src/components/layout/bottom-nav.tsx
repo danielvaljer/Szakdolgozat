@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IconClose } from "@/components/ui/icons";
 import { t } from "@/lib/i18n/hu";
-import { isActive, mobileMoreNav, mobileNav, type NavItem } from "@/lib/nav";
+import { isActive, mobileMoreNav, mobileNav, visibleNav, type NavItem } from "@/lib/nav";
+import type { Role } from "@/lib/types";
 import { cn } from "@/components/ui/cn";
 
 function BottomLink({ item, active }: { item: NavItem; active: boolean }) {
@@ -26,10 +27,10 @@ function BottomLink({ item, active }: { item: NavItem; active: boolean }) {
 }
 
 /**
- * Mobil alsó sáv: a négy leggyakoribb cél egy koppintásra, középen a kiemelt művelet,
- * a többi pedig a „Több” fiókban. (A QR-beolvasás a novemberi szakaszban kerül a középre.)
+ * Mobil alsó sáv: a leggyakoribb célok egy koppintásra, középen a kiemelt művelet,
+ * a többi a „Több” fiókban. Csak azt mutatja, amire a szerepkörnek joga van.
  */
-export function BottomNav() {
+export function BottomNav({ role }: { role: Role }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -42,8 +43,12 @@ export function BottomNav() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [moreOpen]);
 
-  const [first, second, primary, fourth] = mobileNav;
-  if (!first || !second || !primary || !fourth) return null;
+  const primaryActionHref = mobileNav[2]?.href;
+  const targets = visibleNav(mobileNav, role);
+  const more = visibleNav(mobileMoreNav, role);
+  const columns = targets.length + (more.length > 0 ? 1 : 0);
+
+  if (targets.length === 0) return null;
 
   return (
     <>
@@ -51,38 +56,40 @@ export function BottomNav() {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
         aria-label={t.nav.tobb}
       >
-        <ul className="grid grid-cols-5">
-          <li>
-            <BottomLink item={first} active={isActive(pathname, first.href)} />
-          </li>
-          <li>
-            <BottomLink item={second} active={isActive(pathname, second.href)} />
-          </li>
-          <li>
-            <Link
-              href={primary.href}
-              className="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] text-accent"
-            >
-              <span className="grid size-9 place-items-center rounded-full bg-accent text-on-accent">
-                <primary.icon width={20} height={20} />
-              </span>
-              <span className="text-ink-muted">{primary.label}</span>
-            </Link>
-          </li>
-          <li>
-            <BottomLink item={fourth} active={isActive(pathname, fourth.href)} />
-          </li>
-          <li>
-            <button
-              type="button"
-              onClick={() => setMoreOpen(true)}
-              aria-expanded={moreOpen}
-              className="flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] text-ink-muted"
-            >
-              <span className="text-lg leading-none">⋯</span>
-              {t.nav.tobb}
-            </button>
-          </li>
+        <ul className="grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+          {targets.map((item) =>
+            item.href === primaryActionHref ? (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] text-accent"
+                >
+                  <span className="grid size-9 place-items-center rounded-full bg-accent text-on-accent">
+                    <item.icon width={20} height={20} />
+                  </span>
+                  <span className="text-ink-muted">{item.label}</span>
+                </Link>
+              </li>
+            ) : (
+              <li key={item.href}>
+                <BottomLink item={item} active={isActive(pathname, item.href)} />
+              </li>
+            ),
+          )}
+
+          {more.length > 0 ? (
+            <li>
+              <button
+                type="button"
+                onClick={() => setMoreOpen(true)}
+                aria-expanded={moreOpen}
+                className="flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] text-ink-muted"
+              >
+                <span className="text-lg leading-none">⋯</span>
+                {t.nav.tobb}
+              </button>
+            </li>
+          ) : null}
         </ul>
       </nav>
 
@@ -107,7 +114,7 @@ export function BottomNav() {
               </button>
             </div>
             <ul className="space-y-0.5">
-              {mobileMoreNav.map((item) => (
+              {more.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -126,3 +133,4 @@ export function BottomNav() {
     </>
   );
 }
+

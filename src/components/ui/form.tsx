@@ -57,3 +57,17 @@ export function FormRow({ label, htmlFor, hint, children, className }: FormRowPr
     </div>
   );
 }
+
+/** Hibaüzenet az űrlap tetején. A szöveg mindig a szótárból jön (hibakód → mondat). */
+export function FormError({ message }: { message: string | null }) {
+  if (!message) return null;
+
+  return (
+    <p
+      role="alert"
+      className="mb-3 rounded-sm border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger"
+    >
+      {message}
+    </p>
+  );
+}

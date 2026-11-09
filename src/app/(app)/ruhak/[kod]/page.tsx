@@ -8,7 +8,12 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n/hu";
-import { findGarment, garmentTypeName, loansForGarment, regionName } from "@/lib/mock-data";
+import { can } from "@/lib/permissions";
+import { getActor } from "@/server/auth/session";
+import { getGarment, loansForGarment } from "@/server/services/garments";
+import { listFieldSettings } from "@/server/services/settings";
+import { regionName, typeName } from "@/server/services/taxonomy";
+import type { GarmentFieldKey } from "@/lib/types";
 
 function DataRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -24,32 +29,61 @@ export default async function GarmentDetailPage({
 }: {
   params: Promise<{ kod: string }>;
 }) {
+  const actor = await getActor();
   const { kod } = await params;
-  const garment = findGarment(kod);
+  const garment = getGarment(kod);
 
   if (!garment) {
     notFound();
   }
 
+  const canWrite = actor ? can(actor.role, "garment:write") : false;
+  const fields = listFieldSettings();
   const history = loansForGarment(garment.inventoryCode);
   const isLoaned = garment.status === "loaned" || garment.status === "overdue";
+
+  /** A mező értéke a beállításokból vezérelt sorrendben (a címke is onnan jön). */
+  const fieldValue = (key: GarmentFieldKey): React.ReactNode => {
+    switch (key) {
+      case "label":
+        return garment.label ?? "–";
+      case "size":
+        return garment.size ?? "–";
+      case "color":
+        return garment.color ?? "–";
+      case "condition":
+        return <ConditionBadge condition={garment.condition} />;
+      case "value":
+        return formatCurrency(garment.value);
+      case "notes":
+        return garment.notes ?? "–";
+      default:
+        return "–";
+    }
+  };
 
   return (
     <>
       <PageHeader
         title={garment.inventoryCode}
-        description={`${garmentTypeName(garment.typeCode)} · ${regionName(garment.regionSlug)}`}
+        description={`${typeName(garment.typeCode)} · ${regionName(garment.regionSlug)}`}
         action={
           <>
             <Link href="/ruhak" className={buttonClass("ghost")}>
               {t.common.back}
             </Link>
-            <Link href={`/ruhak/${garment.inventoryCode}/szerkesztes`} className={buttonClass("secondary")}>
-              {t.common.save}
-            </Link>
+            {canWrite ? (
+              <Link
+                href={`/ruhak/${garment.inventoryCode}/szerkesztes`}
+                className={buttonClass("secondary")}
+              >
+                {t.garments.editTitle}
+              </Link>
+            ) : null}
           </>
         }
       />
+
 
       <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-4">
@@ -60,16 +94,16 @@ export default async function GarmentDetailPage({
             />
             <CardBody>
               <dl>
-                <DataRow label={t.columns.type}>{garmentTypeName(garment.typeCode)}</DataRow>
+                <DataRow label={t.columns.type}>{typeName(garment.typeCode)}</DataRow>
                 <DataRow label={t.columns.region}>{regionName(garment.regionSlug)}</DataRow>
-                <DataRow label={t.columns.size}>{garment.size}</DataRow>
-                <DataRow label={t.columns.color}>{garment.color}</DataRow>
-                <DataRow label={t.columns.condition}>
-                  <ConditionBadge condition={garment.condition} />
-                </DataRow>
-                <DataRow label={t.columns.value}>{formatCurrency(garment.value)}</DataRow>
-                <DataRow label="Felvéve">{formatDate(garment.createdAt)}</DataRow>
-                <DataRow label="Megjegyzés">{garment.notes ?? "–"}</DataRow>
+                {fields
+                  .filter((field) => field.visible)
+                  .map((field) => (
+                    <DataRow key={field.key} label={field.label}>
+                      {fieldValue(field.key)}
+                    </DataRow>
+                  ))}
+                <DataRow label={t.garments.created}>{formatDate(garment.createdAt)}</DataRow>
               </dl>
             </CardBody>
           </Card>

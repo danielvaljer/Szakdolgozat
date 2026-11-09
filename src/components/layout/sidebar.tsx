@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { t } from "@/lib/i18n/hu";
 import { BrandMark } from "@/components/ui/icons";
-import { isActive, primaryNav, settingsNav, type NavItem } from "@/lib/nav";
+import { isActive, primaryNav, settingsNav, visibleNav, type NavItem } from "@/lib/nav";
+import type { Role } from "@/lib/types";
 import { cn } from "@/components/ui/cn";
 
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
@@ -27,8 +28,10 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
 }
 
 /** Asztali oldalsáv. Mobilon rejtve (ott az alsó sáv navigál). */
-export function Sidebar() {
+export function Sidebar({ role }: { role: Role }) {
   const pathname = usePathname();
+  const main = visibleNav(primaryNav, role);
+  const settings = visibleNav(settingsNav, role);
 
   return (
     <aside className="hidden border-r border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col">
@@ -42,26 +45,31 @@ export function Sidebar() {
 
       <nav className="flex-1 overflow-y-auto p-2">
         <ul className="space-y-0.5">
-          {primaryNav.map((item) => (
+          {main.map((item) => (
             <li key={item.href}>
               <NavLink item={item} active={isActive(pathname, item.href)} />
             </li>
           ))}
         </ul>
 
-        <p className="mt-4 px-3 pb-1 text-xs font-medium uppercase tracking-wide text-ink-muted">
-          {t.nav.beallitasok}
-        </p>
-        <ul className="space-y-0.5">
-          {settingsNav.map((item) => (
-            <li key={item.href}>
-              <NavLink item={item} active={isActive(pathname, item.href)} />
-            </li>
-          ))}
-        </ul>
+        {settings.length > 0 ? (
+          <>
+            <p className="mt-4 px-3 pb-1 text-xs font-medium uppercase tracking-wide text-ink-muted">
+              {t.nav.beallitasok}
+            </p>
+            <ul className="space-y-0.5">
+              {settings.map((item) => (
+                <li key={item.href}>
+                  <NavLink item={item} active={isActive(pathname, item.href)} />
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
       </nav>
 
       <div className="border-t border-line px-3 py-2 text-xs text-ink-muted">{t.common.demo}</div>
     </aside>
   );
 }
+

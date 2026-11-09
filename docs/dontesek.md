@@ -194,10 +194,25 @@ A döntést újra elő kell venni, ha:
 
 **Következmények.** *Pozitív:* a kezdő függőséglista a dokumentált kereten belül maradt, kisebb a böngészőbe kerülő kód, és nincs olyan csomag, amit egy hónapig nem használnánk. *Negatív / elfogadott kompromisszum:* akadálymentes dialógust, legördülő menüt és parancslistát (kereső) kézzel írni drága – amikor egy konkrét funkció megköveteli (várhatóan november, kiadás-visszavétel megerősítő ablakok), akkor húzzuk be a shadcn/ui CLI-t. *Kilépési út:* a komponensek egyenként cserélhetők, mert a props-felület azonos.
 
-## Következő döntések (október vége)
+## D-0006 – Októberben JSON-tár és süti-munkamenet áll a felület mögött
 
-- **D-0002 – Bejelentkezés és szerepkörök.** Supabase Auth (cookie-alapú session) + saját `can()` jogosultsági modul, két rétegben. A döntés indoklása és a szerepkör-mátrix itt kap helyet; a szerepkörök addig `docs/terv.md`-ben olvashatók.
-- **D-0003 – Egyedi azonosítók.** Belső UUID + olvasható `TÍPUS-SORSZÁM` kód (pl. `ING-0042`), tranzakciós sorszámgenerálással. Az adatmodell-vázlat `docs/terv.md`-ben van, az indoklás ide kerül.
+- **Státusz:** hatályos (2026-10-20) · **Kapcsolódó:** D-0001, `docs/terv.md` (adatmodell)
+
+**Kontextus.** Az októberi mérföldkő a kezelőfelület és a mögötte működő szabályok. Az adatbázis (Supabase + Drizzle) bekötése külön lépés, és a hónap végén nem fért bele anélkül, hogy a felület ne készült volna el. A döntés kérdése: **legyen-e egyáltalán működő funkció októberben, vagy csak statikus képernyők.**
+
+**Döntés.** A felület mögött egy **fájlalapú tár** (`src/server/db/store.ts`, `.data/store.json`) és egy **süti-alapú munkamenet** (`src/server/auth/session.ts`) áll. Mindkettő **cserélhető**, mert a szolgáltatások (`src/server/services/`) nem tudnak róla: azok `Actor`-t kapnak és `Result<T>`-t adnak vissza.
+
+**Miért nem vártunk az adatbázisra.** A statikus képernyő nem bizonyítja, hogy a rendszer működik: a jogosultság, a validáció, az azonosítóképzés és a naplózás csak akkor ellenőrizhető, ha a mentés tényleg megtörténik. Így viszont 50 egység- és szolgáltatásteszt fut, és a bemutatón valódi felvétel, módosítás, törlés látható.
+
+**Következmények.** *Pozitív:* a teljes lánc (űrlap → akció → szolgáltatás → tár → napló) működik és tesztelt; nincs szükség Dockerre vagy felhős fiókra az induláshoz; a novemberi adatbázis-csere egy fájlt érint. *Negatív / elfogadott kompromisszum:* a JSON-tár nem többfelhasználós, nincs benne tranzakció, és a szűrés memóriában fut – ezért **éles használatra nem való**. A süti-munkamenet nem hitelesít (nincs jelszó), ezért **csak bemutatóra jó**. Mindkettőt a kód fejlécében és a felületen is jelöljük.
+
+**Kilépési út (november).** 1) Drizzle séma a `docs/terv.md` adatmodellje alapján; 2) `store.ts` függvényeinek cseréje adatbázis-lekérdezésekre (a szolgáltatások változatlanok); 3) `session.ts` belsejének cseréje Supabase Auth-ra (`getActor()` marad); 4) a `.data/` mappa törlése; 5) `mock-data.ts` átalakítása seed-szkriptté.
+
+## Következő döntések (november)
+
+- **D-0002 – Bejelentkezés és szerepkörök.** Supabase Auth (cookie-alapú session) + saját `can()` jogosultsági modul. A szerepkör-mátrix már él (`src/lib/permissions.ts`, tesztelt), a döntés a *hitelesítés* módjáról szól.
+- **D-0003 – Egyedi azonosítók.** Belső UUID + olvasható `TÍPUS-SORSZÁM` kód (pl. `ING-0042`). A képzés már működik és tesztelt (`src/lib/code.ts`), a döntés az adatbázis-oldali tranzakciós sorszámról szól.
+
 
 ## Új döntés mintája
 

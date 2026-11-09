@@ -129,6 +129,16 @@ const noteSamples: readonly string[] = [
   "Régi, de eredeti anyagból.",
 ];
 
+/** Rövid jellemzők – a szín helyett ez a fontosabb információ (lásd docs/adatbazis.md). */
+const labelSamples: readonly string[] = [
+  "piros hímzés",
+  "ezüst sujtás",
+  "csipke betét",
+  "gyöngy díszítés",
+  "fekete zsinór",
+  "virágminta",
+];
+
 /** Fix viszonyítási dátum – ettől determinisztikus a generálás. */
 const REFERENCE_DATE = Date.UTC(2026, 9, 14, 9, 0, 0);
 const DAY = 24 * 60 * 60 * 1000;
@@ -201,12 +211,13 @@ export const garments: readonly Garment[] = (() => {
       regionSlug: pick(random, regions).slug,
       size: pick(random, sizesByType[type.code] ?? ["egységes"]),
       color: pick(random, colors),
+      label: random() < 0.55 ? pick(random, labelSamples) : null,
       condition: pick(random, conditions),
       status,
       loanedTo: isLoaned ? pick(random, members).name : null,
       dueAt: isLoaned && !openEnded ? isoDate(REFERENCE_DATE + dueOffset * DAY) : null,
       createdAt: isoDate(REFERENCE_DATE - Math.floor(10 + random() * 1200) * DAY),
-      value: (Math.floor(random() * 170) + 16) * 500,
+      value: random() < 0.2 ? null : (Math.floor(random() * 170) + 16) * 500,
       notes: random() < 0.35 ? pick(random, noteSamples) : null,
     });
   }
@@ -232,52 +243,10 @@ export const loans: readonly Loan[] = garments
     };
   });
 
-export function garmentTypeName(code: string): string {
-  return garmentTypes.find((type) => type.code === code)?.name ?? code;
-}
+/*
+ * Ez a fájl CSAK kiinduló adat (seed): típusok, tájegységek, tagok, ruhák, kiadások.
+ * A keresés/szűrés/összesítés a `src/lib/query.ts`-ben és a `src/server/services/`-ben van,
+ * a tartós tárolás pedig a `src/server/db/store.ts`-ben.
+ */
 
-export function regionName(slug: string): string {
-  return regions.find((region) => region.slug === slug)?.name ?? slug;
-}
-
-export interface GarmentStats {
-  total: number;
-  available: number;
-  loaned: number;
-  overdue: number;
-  repair: number;
-}
-
-export function garmentStats(items: readonly Garment[]): GarmentStats {
-  return {
-    total: items.length,
-    available: items.filter((item) => item.status === "available").length,
-    loaned: items.filter((item) => item.status === "loaned").length,
-    overdue: items.filter((item) => item.status === "overdue").length,
-    repair: items.filter((item) => item.status === "repair").length,
-  };
-}
-
-/** A legközelebbi határidők elöl; a határozatlan idejű kiadások a végén. */
-export function recentLoans(limit: number): readonly Loan[] {
-  return [...loans]
-    .sort((left, right) =>
-      (left.dueAt ?? "9999-12-31").localeCompare(right.dueAt ?? "9999-12-31"),
-    )
-    .slice(0, limit);
-}
-
-export function loansForGarment(inventoryCode: string): readonly Loan[] {
-  return loans.filter((loan) => loan.inventoryCode === inventoryCode);
-}
-
-export function garmentsForMember(memberId: string): readonly Garment[] {
-  const member = members.find((item) => item.id === memberId);
-  if (!member) return [];
-  return garments.filter((garment) => garment.loanedTo === member.name);
-}
-
-export function findGarment(inventoryCode: string): Garment | undefined {
-  return garments.find((garment) => garment.inventoryCode === inventoryCode);
-}
 

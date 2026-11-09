@@ -22,3 +22,7 @@ Thumbs.db
 npm-debug.log*
 pnpm-debug.log*
 *.log
+
+# helyi adattár (októberi JSON-tároló) – a mintaadatokból újragenerálódik
+.data/
+

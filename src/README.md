@@ -9,10 +9,12 @@
 | --- | --- | --- |
 | `src/app/` | **Képernyők.** Minden mappa egy URL. | `src/app/(app)/ruhak/page.tsx` → `/ruhak` |
 | `src/components/` | **Megjelenítő elemek.** `ui/` = apró építőelemek, `layout/` = az oldalváza, `ruhak/` = a ruha-lista darabjai | `ui/button.tsx` |
-| `src/lib/` | **Logika és szövegek** – itt nincs React: keresés, szűrés, formázás, magyar szövegek, mintaadatok | `lib/query.ts` |
+| `src/lib/` | **Logika és szövegek** – itt nincs React: keresés, szűrés, formázás, magyar szövegek, jogosultságok, azonosítóképzés | `lib/query.ts` |
+| `src/server/` | **Ami a szerveren történik:** `db/` = tárolás, `services/` = szabályok + naplózás, `actions/` = űrlap-beküldés, `auth/` = munkamenet | `services/garments.ts` |
 | `src/app/globals.css` | **A design egyetlen igazságforrása** (színek, sötét mód) | `--accent` |
 
 ## Hova nyúlj, ha…
+
 
 | Ezt akarod | Ezt nyisd meg |
 | --- | --- |
@@ -26,6 +28,13 @@
 | Új képernyőt létrehozni | új mappa a `src/app/(app)/` alatt, benne `page.tsx` |
 | Mintaadatot | `src/lib/mock-data.ts` – **ideiglenes**, az adatbázisnál törlődik |
 | A ruha/tag típusait (mezők) | `src/lib/types.ts` |
+| A jogosultságokat (ki mit tehet) | `src/lib/permissions.ts` |
+| Az azonosítóképzést (`ING-0042`) | `src/lib/code.ts` |
+| Az élő keresést (gépelés közben) | `src/components/ui/live-search.tsx` |
+| Mentés/lekérdezés (tárolás) | `src/server/db/store.ts` – **egyetlen hely**, ahol adat keletkezik |
+| Egy új művelet szabályait (jogosultság, naplózás) | `src/server/services/*.ts` |
+| Egy új űrlap beküldését | `src/server/actions/*.actions.ts` |
+| Az adatbázis-sémát (terv) | `docs/adatbazis.md` – **és** `src/lib/types.ts` + `*.schema.ts` |
 
 ## Szavak, amiket a kódban látsz
 

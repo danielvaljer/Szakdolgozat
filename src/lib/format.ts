@@ -23,11 +23,26 @@ export function formatDate(value: string | null): string {
   return dateFormatter.format(new Date(`${value}T00:00:00`));
 }
 
+const dateTimeFormatter = new Intl.DateTimeFormat("hu-HU", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** Időbélyeg (ISO) megjelenítése – a naplóhoz. */
+export function formatDateTime(value: string | null): string {
+  if (!value) return "–";
+  return dateTimeFormatter.format(new Date(value));
+}
+
 export function formatNumber(value: number): string {
   return numberFormatter.format(value);
 }
 
-export function formatCurrency(value: number): string {
+export function formatCurrency(value: number | null): string {
+  if (value === null) return "–";
   return currencyFormatter.format(value);
 }
 

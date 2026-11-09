@@ -1,25 +1,47 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { GarmentFields } from "@/components/ruhak/garment-fields";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { FormRow, Input, Select, Textarea } from "@/components/ui/form";
+import { FormError } from "@/components/ui/form";
 import { PageHeader } from "@/components/ui/page-header";
 import { t } from "@/lib/i18n/hu";
-import { allSizes, findGarment, garmentTypeName, garmentTypes, regions } from "@/lib/mock-data";
+import { can } from "@/lib/permissions";
+import { readParam, type RawSearchParams } from "@/lib/query";
+import type { ErrorKey } from "@/lib/result";
+import { deleteGarmentAction, updateGarmentAction } from "@/server/actions/garment.actions";
+import { getActor } from "@/server/auth/session";
+import { getGarment } from "@/server/services/garments";
+import { listFieldSettings } from "@/server/services/settings";
+import { listGarmentTypes, listRegions, typeName } from "@/server/services/taxonomy";
 
-export default async function EditGarmentPage({ params }: { params: Promise<{ kod: string }> }) {
+/** Ruha szerkesztése és törlése. Az azonosító nem módosítható. */
+export default async function EditGarmentPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ kod: string }>;
+  searchParams: Promise<RawSearchParams>;
+}) {
+  const actor = await getActor();
+  if (!actor || !can(actor.role, "garment:write")) redirect("/ruhak");
+
   const { kod } = await params;
-  const garment = findGarment(kod);
+  const garment = getGarment(kod);
+  if (!garment) notFound();
 
-  if (!garment) {
-    notFound();
-  }
+  const errorKey = readParam(await searchParams, "hiba");
+  const errorMessage = errorKey ? t.errors[errorKey as ErrorKey] : null;
+
+  const types = listGarmentTypes();
+  const regions = listRegions();
+  const fields = listFieldSettings();
 
   return (
     <>
       <PageHeader
-        title={`${garment.inventoryCode} – szerkesztés`}
-        description={`${garmentTypeName(garment.typeCode)} · ${t.garments.detailTitle}`}
+        title={`${garment.inventoryCode} – ${t.garments.editTitle}`}
+        description={`${typeName(garment.typeCode)} · ${t.garments.detailTitle}`}
         action={
           <Link href={`/ruhak/${garment.inventoryCode}`} className={buttonClass("ghost")}>
             {t.common.back}
@@ -27,71 +49,40 @@ export default async function EditGarmentPage({ params }: { params: Promise<{ ko
         }
       />
 
-      <form className="max-w-[760px]">
+      <form action={updateGarmentAction} className="max-w-[760px]">
+        <input type="hidden" name="inventoryCode" value={garment.inventoryCode} />
+
         <Card>
-          <CardHeader title={t.garments.autoCodeHint} description="Az azonosító nem módosítható." />
-          <CardBody className="grid gap-4 sm:grid-cols-2">
-            <FormRow label={t.columns.type} htmlFor="typeCode">
-              <Select id="typeCode" name="typeCode" defaultValue={garment.typeCode}>
-                {garmentTypes.map((type) => (
-                  <option key={type.code} value={type.code}>
-                    {type.name}
-                  </option>
-                ))}
-              </Select>
-            </FormRow>
-
-            <FormRow label={t.columns.region} htmlFor="regionSlug">
-              <Select id="regionSlug" name="regionSlug" defaultValue={garment.regionSlug}>
-                {regions.map((region) => (
-                  <option key={region.slug} value={region.slug}>
-                    {region.name}
-                  </option>
-                ))}
-              </Select>
-            </FormRow>
-
-            <FormRow label={t.columns.size} htmlFor="size">
-              <Select id="size" name="size" defaultValue={garment.size}>
-                {allSizes.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </Select>
-            </FormRow>
-
-            <FormRow label={t.columns.color} htmlFor="color">
-              <Input id="color" name="color" defaultValue={garment.color} />
-            </FormRow>
-
-            <FormRow label={t.columns.condition} htmlFor="condition">
-              <Select id="condition" name="condition" defaultValue={garment.condition}>
-                <option value="new">{t.condition.new}</option>
-                <option value="good">{t.condition.good}</option>
-                <option value="worn">{t.condition.worn}</option>
-                <option value="damaged">{t.condition.damaged}</option>
-              </Select>
-            </FormRow>
-
-            <FormRow label={t.columns.value} htmlFor="value">
-              <Input id="value" name="value" type="number" min={0} step={500} defaultValue={garment.value} />
-            </FormRow>
-
-            <FormRow label="Megjegyzés" htmlFor="notes" className="sm:col-span-2">
-              <Textarea id="notes" name="notes" defaultValue={garment.notes ?? ""} />
-            </FormRow>
+          <CardHeader
+            title={t.garments.autoCodeHint}
+            description={`${garment.inventoryCode} – nem módosítható.`}
+          />
+          <CardBody>
+            <FormError message={errorMessage ?? null} />
+            <GarmentFields fields={fields} types={types} regions={regions} values={garment} />
           </CardBody>
         </Card>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button type="button">{t.common.save}</Button>
+          <Button type="submit">{t.common.save}</Button>
           <Link href={`/ruhak/${garment.inventoryCode}`} className={buttonClass("secondary")}>
             {t.common.cancel}
           </Link>
-          <p className="text-xs text-ink-muted">{t.app.demoNotice}</p>
         </div>
       </form>
+
+      {can(actor.role, "garment:delete") ? (
+        <div className="mt-6 max-w-[760px] rounded-md border border-line bg-surface p-4">
+          <p className="text-sm font-medium text-ink">{t.garments.delete}</p>
+          <p className="mt-0.5 text-xs text-ink-muted">{t.garments.deleteHint}</p>
+          <form action={deleteGarmentAction} className="mt-3">
+            <input type="hidden" name="inventoryCode" value={garment.inventoryCode} />
+            <Button type="submit" variant="danger" size="sm">
+              {t.garments.delete}
+            </Button>
+          </form>
+        </div>
+      ) : null}
     </>
   );
 }

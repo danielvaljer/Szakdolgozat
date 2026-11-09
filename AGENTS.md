@@ -25,13 +25,16 @@ Node.js **24 LTS** · `pnpm` · **Next.js 16** (App Router) · **React 19** · *
 
 | Réteg | Hely | Szabály |
 | --- | --- | --- |
-| Útvonalak, nézetek | `src/app/**` | HTTP és megjelenítés. **Adatbázist közvetlenül nem hív**, szolgáltatást hív. |
-| Üzleti logika | `src/server/services/**` | A szabályok, tranzakciók, jogosultság, naplózás helye. **React/Next import tilos** → adatbázis nélkül tesztelhető. |
-| Adatelérés | `src/server/db/**` | Drizzle séma + repository-k. **Az egyetlen hely, ahol lekérdezés van.** |
-| Tiszta segédfüggvények | `src/lib/**` | Validáció, azonosító-generálás, dátum-, pénz- és szövegformázás. **Kötelezően tesztelt**, mellékhatás nélkül. |
+| Útvonalak, nézetek | `src/app/**` | HTTP és megjelenítés. **Adatot közvetlenül nem olvas**, szolgáltatást hív. |
+| Szerver akciók | `src/server/actions/**` | Űrlap-beküldés: munkamenet + szolgáltatás + átirányítás. Üzleti szabály itt nincs. |
+| Munkamenet | `src/server/auth/**` | Ki van bejelentkezve (október: süti; november: Supabase Auth). Csak ez importál `next/headers`-t. |
+| Üzleti logika | `src/server/services/**` | A szabályok, jogosultság, naplózás helye. **React/Next import tilos** → adatbázis nélkül tesztelhető. `Actor`-t kap paraméterként. |
+| Adatelérés | `src/server/db/**` | **Az egyetlen hely, ahol tartós adat keletkezik.** Október: `store.ts` JSON-fájl; november: Drizzle + PostgreSQL. |
+| Tiszta segédfüggvények | `src/lib/**` | Jogosultsági mátrix, azonosító-generálás, validáció, formázás, szövegek. **Kötelezően tesztelt**, mellékhatás nélkül. |
 | Megjelenítő komponensek | `src/components/**` | Csak megjelenítés; üzleti döntés nem lehet benne. |
 
-> **Megjegyzés:** a `src/server/**` réteg az adatbázis bekötésével együtt készül el (október vége). Addig az üzleti logika a `src/lib/**`-ben van – keretrendszertől független, tesztelt tiszta függvények formájában (pl. `lib/query.ts`).
+> **Fontos:** a szolgáltatás **soha** nem olvassa a sütit – a bejelentkezett felhasználót (`Actor`) az akció vagy a képernyő adja át. Ezért tesztelhető a teljes üzleti logika adatbázis és böngésző nélkül.
+
 
 ## 5. Elnevezési szabályok
 
@@ -116,7 +119,7 @@ Egy feladat akkor kész, ha az alábbi mind teljesül. Ez a lista rövid szánd�
 | Ha ez történik… | …ezt kell frissíteni |
 | --- | --- |
 | Új vagy módosított képernyő | `docs/terv.md` (képernyők) · `docs/design.md`, ha megjelenés is változik |
-| Új vagy módosított tábla, oszlop | `docs/terv.md` (adatmodell) + új migráció |
+| Új vagy módosított tábla, oszlop | `docs/adatbazis.md` (táblázat + DDL + változás) + új migráció + `docs/testreszabhatosag.md` ellenőrzőlistája |
 | Új technológia vagy függőség | `docs/dontesek.md` |
 | Új minta (pl. naplózás, hibakezelés) | `AGENTS.md` + `docs/terv.md` |
 | Bármilyen AI-asszisztált munka | `docs/ai-log.md` |

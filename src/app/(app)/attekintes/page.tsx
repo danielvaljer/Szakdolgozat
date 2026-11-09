@@ -8,9 +8,13 @@ import { DueDate } from "@/components/ui/due-date";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { daysUntil, formatNumber } from "@/lib/format";
 import { t } from "@/lib/i18n/hu";
-import { garmentStats, garments, recentLoans } from "@/lib/mock-data";
+import { garmentStats, listGarments, recentLoans } from "@/server/services/garments";
+
+/** Az áttekintés mindig a pillanatnyi állapotot mutatja, ezért nem előre renderelt oldal. */
+export const dynamic = "force-dynamic";
 
 export default function DashboardPage() {
+  const garments = listGarments();
   const stats = garmentStats(garments);
   const loans = recentLoans(5);
 

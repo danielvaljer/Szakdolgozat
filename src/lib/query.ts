@@ -50,6 +50,11 @@ function single(value: string | string[] | undefined): string {
   return value ?? "";
 }
 
+/** Egy URL-paraméter szövegként (több érték esetén az első), pl. hibaüzenet-kód olvasásához. */
+export function readParam(params: RawSearchParams, key: string): string {
+  return single(params[key]);
+}
+
 /** Az URL-ből olvasott értékek ellenőrzése: érvénytelen érték az alapértékre esik vissza. */
 export function parseGarmentQuery(params: RawSearchParams): GarmentQuery {
   const sortRaw = single(params.rendez);
@@ -138,8 +143,9 @@ export function filterGarments(
           item.typeCode,
           context.typeName(item.typeCode),
           context.regionName(item.regionSlug),
-          item.size,
-          item.color,
+          item.label ?? "",
+          item.size ?? "",
+          item.color ?? "",
           item.notes ?? "",
           item.loanedTo ?? "",
         ].join(" "),

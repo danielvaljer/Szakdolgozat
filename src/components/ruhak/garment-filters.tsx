@@ -4,11 +4,13 @@ import Link from "next/link";
 import type { ChangeEvent } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
-import { Input, Label, Select } from "@/components/ui/form";
-import { IconClose, IconSearch } from "@/components/ui/icons";
+import { Label, Select } from "@/components/ui/form";
+import { IconClose } from "@/components/ui/icons";
+import { LiveSearch } from "@/components/ui/live-search";
 import { formatNumber } from "@/lib/format";
 import { t } from "@/lib/i18n/hu";
-import { allSizes, garmentTypes, regions } from "@/lib/mock-data";
+import { SIZE_OPTIONS } from "@/lib/options";
+import type { GarmentType, Region } from "@/lib/types";
 import {
   buildQueryString,
   hasActiveFilters,
@@ -22,9 +24,15 @@ import {
  *   1. `QuickFilter` – gyors váltás: Mind / Raktárban / Kiadva (linkekkel, egy kattintás),
  *   2. `GarmentFilters` – a részletes szűrősáv (űrlap).
  * Mindkettő az URL-t írja, ezért JavaScript nélkül is működik, és a link megosztható.
- * Négy szűrő látszik, a többi a „Szűrők +” panelben (design 6. pont).
+ * A választékot (típusok, tájegységek) a képernyő adja át – a komponens nem olvas adatot.
  */
-export function GarmentFilters({ query }: { query: GarmentQuery }) {
+export interface GarmentFiltersProps {
+  query: GarmentQuery;
+  types: readonly GarmentType[];
+  regions: readonly Region[];
+}
+
+export function GarmentFilters({ query, types, regions }: GarmentFiltersProps) {
   function submitOnChange(event: ChangeEvent<HTMLSelectElement>) {
     event.currentTarget.form?.requestSubmit();
   }
@@ -53,27 +61,19 @@ export function GarmentFilters({ query }: { query: GarmentQuery }) {
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-[220px] flex-1">
           <Label htmlFor="q">{t.common.search}</Label>
-          <div className="relative">
-            <IconSearch
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted"
-              width={16}
-              height={16}
-            />
-            <Input
-              id="q"
-              name="q"
-              defaultValue={query.search}
-              placeholder={t.common.searchPlaceholder}
-              className="pl-9"
-            />
-          </div>
+          <LiveSearch
+            id="q"
+            defaultValue={query.search}
+            placeholder={t.common.searchPlaceholder}
+            ariaLabel={t.common.search}
+          />
         </div>
 
         <div className="w-[150px]">
           <Label htmlFor="tipus">{t.columns.type}</Label>
           <Select id="tipus" name="tipus" defaultValue={query.typeCode} onChange={submitOnChange}>
             <option value="">{t.common.all}</option>
-            {garmentTypes.map((type) => (
+            {types.map((type) => (
               <option key={type.code} value={type.code}>
                 {type.name}
               </option>
@@ -114,7 +114,7 @@ export function GarmentFilters({ query }: { query: GarmentQuery }) {
               <Label htmlFor="meret">{t.columns.size}</Label>
               <Select id="meret" name="meret" defaultValue={query.size} onChange={submitOnChange}>
                 <option value="">{t.common.all}</option>
-                {allSizes.map((size) => (
+                {SIZE_OPTIONS.map((size) => (
                   <option key={size} value={size}>
                     {size}
                   </option>

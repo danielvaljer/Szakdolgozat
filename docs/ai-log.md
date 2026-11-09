@@ -290,6 +290,48 @@ A fejlesztő visszajelzése: „összeszervezettebb kód kellene az átlátható
 | 1 | `lib/utils.ts` (3 sor) | `components/ui/cn.ts` | Az `utils` a legbeszédesebb név a világon; a `cn` kizárólag megjelenítési ügy, ezért a `lib`-ben sem volt jó helyen |
 | 2 | `ui/badge.tsx` + `ui/status-badge.tsx` | **egy** `ui/badge.tsx` | Két hasonló nevű fájl ugyanarra a fogalomra; most egy szín-térkép van, nem kettő |
 | 3 | `ui/field.tsx` | `ui/form.tsx` | „field" helyett „form" – egyértelmű, hogy az űrlapelemek vannak benne |
+
+---
+
+# 2026-10-21 – Élő keresés, többes törlés, nem kötelező mezők, séma-dokumentáció
+
+- **Menet:** Cline (Claude) · kód + teszt + dokumentáció · `src/components/ui`, `src/server/**`, `src/app/**`, `docs/adatbazis.md`, `docs/testreszabhatosag.md`
+- **Cél (fejlesztői kérés):** gyorsabb keresés gépelés közben; több elem egyszerre törölhető a törzsadatoknál; a méret/szín/érték ne legyen kötelező, helyette rövid szöveges jellemző; az azonosító lehessen kézi; legyen adatbázis-séma dokumentum és testreszabhatósági útmutató; csak admin nyúlhasson az adatbázishoz; mobil nézet.
+- **AI szerepe:** a komponensek (`LiveSearch`, `SelectAllCheckbox`), a szolgáltatások bővítése (kézi kód, többes törlés, adatbázis-műveletek), a két új dokumentum és a tesztek.
+- **Fő döntések (emberi jóváhagyással):** a `color` megmarad kiegészítő adatnak, de a **`label`** lesz a hangsúlyos szöveges jellemző; a többes törlés **mindent vagy semmit** elven működik (ha bármelyik elem használatban van, egyik sem törlődik); az adatbázis-műveletek új jogosultságot kaptak (`database:manage`, csak admin).
+- **Új fájlok:** `src/components/ui/live-search.tsx`, `src/components/ui/select-all-checkbox.tsx`, `src/server/services/database.ts`, `src/server/actions/database.actions.ts`, `src/app/(app)/beallitasok/adatbazis/page.tsx`, `docs/adatbazis.md`, `docs/testreszabhatosag.md`.
+- **Sémaváltozás (októberi JSON-tárban is):** `size`, `color`, `value` → `| null`; új `label`; a `Garment` típus, a Zod séma, az űrlapok, a lista és a részletoldal ehhez igazodik; a keresés a `label`-t is nézi.
+
+---
+
+# 2026-10-21 – Biztonsági frissítés (Next 16.4.5) és testreszabás felület
+
+## A) `next upgrade --agent=security`
+
+- **Menet:** Cline (Claude) · karbantartás · `package.json`, `pnpm-lock.yaml`, `next.config.ts`
+- **Kiindulás:** a fejlesztő bemásolta a parancsot: `next upgrade --agent=security`. A Next CLI **létező** parancsa; a futás eredménye: „Next.js 16.4.0 → 16.4.5 … mert a telepített verziót publikált biztonsági tanácsadás érinti”.
+- **Duplikátum-ellenőrzés (a generált `shared.md` szerint):** nincs `next-upgrade:` marker a repóban; `package.json`-ban 16.4.0 volt; `git log`/`git branch -a` → egy ág (`main`), szinkronban az `origin/main`-nel, nincs folyamatban lévő upgrade commit. **A GitHub PR-ellenőrzés nem volt elérhető** (`gh` CLI nincs telepítve) – ezt jelentem, a frissítés ettől még elvégezhető.
+- **Worktree:** a generált utasítás külön git worktree-t javasol, ha az app git repóban van. **Ezt nem tettem meg**, mert az `AGENTS.md` 14. pontja szerint az AI nem hoz létre ágat/worktree-t és nem nyúl a git állapotához. Helyette **helyben** frissítettem (a változás egy commit-tal visszafordítható).
+- **Végrehajtás:** `pnpm add next@16.4.5`, `pnpm add -D eslint-config-next@16.4.5`; `experimental.agentUpgrade = "security"` bekerült a `next.config.ts`-be (a generált utasítás kérte; a 16.4.5 elfogadja, nincs TS-hiba).
+- **Ellenőrzés:** `next --version` → **16.4.5** (pontosan a célverzió); `tsc` 0 hiba; `eslint` 0 probléma; **65/65 teszt**; `next build` sikeres; éles szerveren a fő oldalak 200/307 a várt módon.
+- **Amit NEM tettem (és miért):** nem commitoltam és nem nyitottam draft PR-t, mert ehhez a fejlesztő engedélye kell (`AGENTS.md` 14. pont). A commit üzenet-javaslatot átadtam.
+- **Nem frissült:** `react` 19.3.0, `tailwindcss` 4.3.3, `@types/node`, `eslint` – ezekre nem vonatkozik a tanácsadás, és a „same-major” utasítás csak a szükséges kompatibilitási frissítést kéri. A `pnpm outdated` szerint elérhetők (19.3.1, 4.3.5, 26.6.6, 10.14.0) – külön körben, saját döntéssel.
+
+## B) Testreszabás felület (`/beallitasok/testreszabes`)
+
+- **Cél:** a fejlesztő kérése – „a testreszabásnak is legyen felülete”.
+- **Mit tud:** mezőnként **címke** (átnevezhető), **látható**, **kötelező**, **sorrend**. A „látható” és „kötelező” nem kozmetika: a ruha-szolgáltatás a beállításból ellenőriz (`fieldRequired`), a rejtett mező értékét pedig nem is tárolja.
+- **Adat:** `field_settings` az adattárban (`docs/adatbazis.md`), gyári alapértékek a `src/lib/fields.ts`-ben; `withDefaults()` pótolja a hiányzó sorokat (régi adatfájl).
+- **Új fájlok:** `src/lib/fields.ts`, `src/server/services/settings.ts` + `settings.schema.ts`, `src/server/actions/settings.actions.ts`, `src/components/ruhak/garment-fields.tsx`, `src/app/(app)/beallitasok/testreszabes/page.tsx`.
+- **Átírt:** `ruhak/uj`, `ruhak/[kod]/szerkesztes` (közös `GarmentFields`), `ruhak/[kod]` (a látható mezők és a saját címkék), `naplo` (mezőnevek + igen/nem), `nav`, `hu.ts`, `types.ts`, `permissions.ts` (`settings:write`, csak admin).
+- **Ellenőrzés:** 5 új teszt (kötelező kikényszerítése, rejtett mező eldobása, rejtett nem lehet kötelező, címke átnevezése, lelketlen szerepkör tiltása); HTTP-vel végigpróbálva: beállítás mentése → `303 ?ok=1`, az űrlapon megjelenik az új címke („Hossz”), a kötelezővé tett méret nélküli mentés → `303 ?hiba=fieldRequired`.
+- **Tanulság:** a dinamikus űrlapot érdemes **egy komponensbe** tenni (`GarmentFields`), különben a „új” és a „szerkesztő” képernyő szétcsúszik – pont ez történt volna, ha a mezőket a két oldalon külön írom.
+- **Nincs commitolva** (AGENTS.md 14. pont).
+
+- **Ellenőrzés:** `tsc` 0 hiba · `eslint` 0 probléma · **60 teszt zöld** (10 új: nem kötelező mezők, kézi azonosító 4 esete, többes törlés 3 esete, adatbázis-műveletek 2 esete) · `next build` sikeres.
+- **Tanulság:** a „kötelező → nem kötelező” átállításnál **négy helyet** kell egyszerre módosítani (típus, Zod, űrlap, megjelenítés) – ezt most le is írtam a testreszabhatósági útmutatóban, hogy legközelebb ne kelljen újra kitalálni.
+- **Nincs commitolva** (AGENTS.md 14. pont).
+
 | 4 | `ruhak/quick-filter.tsx` + `ruhak/garment-filters.tsx` | egy `garment-filters.tsx` | Mindkettő szűrés → egy helyen a lista teljes szűrése |
 | 5 | `ruhak/pagination-bar.tsx` + `ruhak/garment-table.tsx` | egy `garment-table.tsx` | A lapozás a lista megjelenítésének része → egy fájl: „a lista" |
 | 6 | Az 5 helykitöltő képernyő bulletjei a `page.tsx`-ekben | `lib/i18n/hu.ts` (szótár) | **Ez megsértette a saját szabályunkat**: felhasználói szöveg nem lehet a kódban. Most a képernyők 5 sorosak |
@@ -394,4 +436,23 @@ Két nyitott pont lezárása: **(a)** a kész-definíció eddig teljesületlen `
 - **Ellenőrzés:** `tsc` 0 hiba, `eslint` 0 probléma, `vitest` 21/21, `next build` sikeres (a `.next` gyorsítótárat előtte töröltem, mert a törölt útvonalra hivatkozott).
 - **Tanulság:** útvonal törlése után a `.next` mappát is törölni kell, különben a `typecheck` hamis hibát ad.
 - **Nincs commitolva** (AGENTS.md 14. pont).
+
+---
+
+# 2026-10-20 – Októberi funkciók: bejelentkezés, jogosultságok, valódi mentés
+
+- **Menet:** Cline (Claude) · kód + teszt + dokumentáció · `src/lib/*`, `src/server/**`, `src/app/**`, `docs/*`
+- **Cél:** a tématerv októberi pontjai: adatmodell, azonosítóképzés, bejelentkezés, jogosultságok, törzsadat- és ruha/tag kezelés, egységtesztek – úgy, hogy a képernyőkön **működő funkció** legyen.
+- **Emberi döntés:** nem vártunk az adatbázisra (D-0006). Kérés: „a már létrehozott oldalakon legyen valami funkció”.
+- **AI szerepe:** a rétegek (services/actions/auth/db) és a képernyők megírása; a döntést a fejlesztő hagyta jóvá.
+- **Új fájlok (fő):** `lib/result.ts`, `lib/permissions.ts`, `lib/code.ts`, `lib/options.ts`, `server/db/store.ts`, `server/db/audit.ts`, `server/services/{garments,members,taxonomy,log}.ts` + `*.schema.ts`, `server/actions/*.actions.ts`, `server/auth/session.ts`, `tagok/uj`, `tagok/[id]/szerkesztes`, `scripts/reset-data.mjs`, `vitest.config.ts`.
+- **Módosult:** `lib/types.ts` (Role, Actor, LogEntry), `lib/nav.ts` (jogosultság minden menüponton), `lib/i18n/hu.ts` (hibák, napló, szerepkörök), `layout`/`sidebar`/`topbar`/`bottom-nav` (bejelentkezett felhasználó), `globals.css` nem.
+- **Függőség:** `zod` (a D-0001 keretben már engedélyezett) – **nem** új döntés.
+- **Ellenőrzés:** `tsc` 0 hiba · `eslint` 0 probléma · **50 teszt zöld** (ebből 15 új szolgáltatásteszt) · `next build` sikeres · `next dev` indul.
+  - **Éles szerveren, curl-lel, JavaScript nélkül:** anonim → 307 (bejelentkezés); admin → 200 minden oldalon; tag → 307 a tiltott oldalakon (törzsadatok, tagok, napló) és 200 a csak olvasható ruhalistán.
+  - **Teljes lánc végigpróbálva űrlap-POST-tal (multipart + `$ACTION_ID` mező):** belépés → `303 /attekintes` + `Set-Cookie: rl_role=admin`; új ruha felvétele → `303 /ruhak/ING-0028`, a `.data/store.json`-ban megjelenik a ruha; a `/naplo` oldalon látszik a „Létrehozás" bejegyzés `TesztAdmin` névvel; az `ING-0028` adatlapja renderel. Kilépés → a sütik törlődnek.
+- **Hibák, amiket menet közben találtam:** (1) a `vitest` nem ismerte a `@/` rövidítést → `vitest.config.ts`; (2) a `diffChanges` nem fogadott interfészt → generikus; (3) a `/tagok` oldalon **hiányzott** a szerveroldali jogosultság-ellenőrzés (csak a menü rejtette) → pótolva; (4) a `next start` a build után is előre renderelte az áttekintést, ezért `dynamic = "force-dynamic"`; (5) a PowerShell eldobja a `Cookie` fejlécet és az űrlap `encType`-ja `multipart/form-data` – ezért csak `curl.exe`-vel, multipart POST-tal volt tesztelhető.
+- **Amit nem tudtam ellenőrizni:** a böngészős kattintást (nincs grafikus böngésző a környezetben) és a megjelenést – ezt egyszer emberi szemmel át kell nézni.
+- **Nincs commitolva** (AGENTS.md 14. pont).
+
 
