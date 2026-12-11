@@ -16,16 +16,13 @@ type IconProps = SVGProps<SVGSVGElement>;
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
-      className={cn("grid shrink-0 place-items-center rounded-sm bg-accent", className)}
+      className={cn(
+        "grid shrink-0 place-items-center bg-accent font-serif text-[13px] font-semibold leading-none text-on-accent",
+        className,
+      )}
       aria-hidden="true"
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--on-accent)" strokeWidth={1.7}>
-        <circle cx="12" cy="12" r="2" fill="var(--on-accent)" stroke="none" />
-        <ellipse cx="12" cy="6.4" rx="1.9" ry="3.2" />
-        <ellipse cx="12" cy="17.6" rx="1.9" ry="3.2" />
-        <ellipse cx="6.4" cy="12" rx="3.2" ry="1.9" />
-        <ellipse cx="17.6" cy="12" rx="3.2" ry="1.9" />
-      </svg>
+      R
     </span>
   );
 }

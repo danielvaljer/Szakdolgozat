@@ -11,15 +11,15 @@ import type { GarmentCondition, GarmentStatus } from "@/lib/types";
 export type BadgeTone = "neutral" | "info" | "warning" | "danger" | "success";
 
 const badgeBase =
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-sm px-2 py-0.5 text-xs font-medium";
+  "inline-flex items-baseline gap-1 whitespace-nowrap border-l-2 pl-1.5 text-[11px] font-semibold leading-4";
 
-/** Egyetlen helyen dől el, hogy melyik tónus hogyan néz ki. */
+/** „Pecsét” stílus: nincs kitöltött pirula, csak vonal és szín – így nem néz ki sablonosnak. */
 const toneClasses: Record<BadgeTone, string> = {
-  neutral: "border border-line bg-surface-muted text-ink",
-  info: "bg-info text-white",
-  warning: "bg-warning text-white",
-  danger: "bg-danger text-white",
-  success: "bg-success text-white",
+  neutral: "border-line text-ink",
+  info: "border-info text-info",
+  warning: "border-warning text-warning",
+  danger: "border-danger text-danger",
+  success: "border-success text-success",
 };
 
 export interface BadgeProps {
@@ -57,10 +57,7 @@ export function StatusBadge({ status, loanedTo, dueAt, className }: StatusBadgeP
         : "";
 
   return (
-    <Badge
-      tone={statusTone[status]}
-      className={cn(status === "repair" && "border-dashed", className)}
-    >
+    <Badge tone={statusTone[status]} className={cn(status === "repair" && "border-dotted", className)}>
       {t.status[status]}
       {detail}
     </Badge>

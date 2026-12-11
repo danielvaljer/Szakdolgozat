@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { effectiveStatus, isOut, isOverdue } from "./status";
 import type { Garment } from "./types";
 import {
   buildQueryString,
@@ -163,6 +164,31 @@ describe("buildQueryString", () => {
   it("csak a megadott értékeket tartalmazza", () => {
     const value = buildQueryString(defaultGarmentQuery, { search: "ing", status: "loaned", page: 2 });
     expect(value).toBe("?q=ing&statusz=loaned&oldal=2");
+  });
+});
+
+describe("lejárt állapot kiszámítása (nem tárolt mező)", () => {
+  const base: Garment = garment({ inventoryCode: "X-1", status: "loaned", dueAt: "2026-01-01" });
+
+  it("határidő után lejárt, előtte és határidő nélkül nem", () => {
+    expect(isOverdue("2026-01-01", "2026-06-01")).toBe(true);
+    expect(isOverdue(null, "2026-06-01")).toBe(false);
+    expect(effectiveStatus(base, "2026-06-01")).toBe("overdue");
+    expect(effectiveStatus({ ...base, dueAt: "2026-12-31" }, "2026-06-01")).toBe("loaned");
+    expect(effectiveStatus({ ...base, dueAt: null }, "2026-06-01")).toBe("loaned");
+    expect(effectiveStatus({ ...base, status: "available", dueAt: null }, "2026-06-01")).toBe("available");
+  });
+
+  it("a lejárt ruha a „kiadva” halmazba tartozik", () => {
+    expect(isOut("loaned")).toBe(true);
+    expect(isOut("overdue")).toBe(true);
+    expect(isOut("available")).toBe(false);
+  });
+
+  it("a szűrő a számított állapotra illeszkedik, nem a tároltra", () => {
+    const items = [garment({ inventoryCode: "X-1", status: "loaned", dueAt: "2026-01-01" })];
+    const found = filterGarments(items, { ...defaultGarmentQuery, status: "overdue" });
+    expect(found).toHaveLength(1);
   });
 });
 

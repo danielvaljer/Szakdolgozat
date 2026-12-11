@@ -193,7 +193,7 @@ export function QuickFilter({ query, counts }: { query: GarmentQuery; counts: St
               href={`/ruhak${buildQueryString(query, { stock: option.value, page: 1 })}`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-sm transition-colors",
+                "flex items-center gap-1.5 px-3 py-1.5 text-sm transition-colors",
                 active
                   ? "bg-accent text-on-accent"
                   : "text-ink-muted hover:bg-surface-muted hover:text-ink",

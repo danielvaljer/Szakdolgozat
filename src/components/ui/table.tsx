@@ -12,7 +12,7 @@ export function Table({ className, children }: { className?: string; children: R
 
 export function THead({ children }: { children: ReactNode }) {
   return (
-    <thead className="bg-surface-muted text-left text-xs uppercase tracking-wide text-ink-muted">
+    <thead className="border-b-2 border-line text-left text-[11px] uppercase tracking-wider text-ink-muted">
       {children}
     </thead>
   );
@@ -23,11 +23,11 @@ export function TBody({ children }: { children: ReactNode }) {
 }
 
 export function Tr({ className, children }: { className?: string; children: ReactNode }) {
-  return <tr className={cn("border-b border-line last:border-b-0", className)}>{children}</tr>;
+  return <tr className={cn("border-b border-line/70 last:border-b-0", className)}>{children}</tr>;
 }
 
 export function Th({ className, children }: { className?: string; children: ReactNode }) {
-  return <th className={cn("px-3 py-2 font-medium", className)}>{children}</th>;
+  return <th className={cn("px-3 py-2 font-semibold", className)}>{children}</th>;
 }
 
 export function Td({ className, children }: { className?: string; children: ReactNode }) {

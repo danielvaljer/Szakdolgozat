@@ -1,3 +1,4 @@
+import { isOut, effectiveStatus } from "./status";
 import type { Garment } from "./types";
 
 /**
@@ -130,18 +131,18 @@ export function filterGarments(
   query: GarmentQuery,
   context: SearchContext = emptySearchContext,
 ): Garment[] {
-  const needle = fold(query.search);
+  const needle = query.search;
 
   return items.filter((item) => {
     if (query.typeCode && item.typeCode !== query.typeCode) return false;
     if (query.regionSlug && item.regionSlug !== query.regionSlug) return false;
     if (query.size && item.size !== query.size) return false;
     if (query.condition && item.condition !== query.condition) return false;
-    if (query.status && item.status !== query.status) return false;
-    if (query.stock === "raktar" && item.status !== "available") return false;
-    if (query.stock === "kiadva" && item.status !== "loaned" && item.status !== "overdue") {
-      return false;
-    }
+
+    const status = effectiveStatus(item);
+    if (query.status && status !== query.status) return false;
+    if (query.stock === "raktar" && status !== "available") return false;
+    if (query.stock === "kiadva" && !isOut(status)) return false;
 
     if (needle) {
       const haystack = [
@@ -247,7 +248,7 @@ export function stockCounts(
 
   return {
     all: base.length,
-    inStock: base.filter((item) => item.status === "available").length,
-    out: base.filter((item) => item.status === "loaned" || item.status === "overdue").length,
+    inStock: base.filter((item) => effectiveStatus(item) === "available").length,
+    out: base.filter((item) => isOut(effectiveStatus(item))).length,
   };
 }

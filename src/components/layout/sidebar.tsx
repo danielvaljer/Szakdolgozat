@@ -9,19 +9,17 @@ import type { Role } from "@/lib/types";
 import { cn } from "@/components/ui/cn";
 
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
-  const Icon = item.icon;
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2.5 border-l-2 px-3 py-2 text-sm transition-colors",
+        "block border-l-2 px-3 py-1.5 text-sm transition-colors",
         active
-          ? "border-accent bg-surface-muted font-medium text-ink"
-          : "border-transparent text-ink-muted hover:bg-surface-muted/60 hover:text-ink",
+          ? "border-accent bg-surface-muted font-semibold text-ink"
+          : "border-transparent text-ink-muted hover:border-line hover:text-ink",
       )}
     >
-      <Icon width={18} height={18} className={active ? "text-accent" : undefined} />
       {item.label}
     </Link>
   );

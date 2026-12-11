@@ -346,6 +346,18 @@ A fejlesztő visszajelzése: „összeszervezettebb kód kellene az átlátható
 - **Ellenőrzés:** `tsc` 0 hiba · `eslint` 0 probléma · **71/71 teszt** (6 új a kiadás–visszavételre) · `next build` sikeres · éles szerveren HTTP-vel végigpróbálva a teljes kiadás (`303 /kiadas?ok=issue`) → visszavétel (`303 /kiadas?ful=vissza&ok=return`) → napló (`?targy=...`) lánc.
 - **Nincs commitolva** (AGENTS.md 14. pont).
 
+---
+
+# 2026-11-09 – November lezárása: számított „lejárt” állapot + szögletes katalógus-design
+
+- **Menet:** Cline (Claude) · kód + design + teszt · `src/lib/status.ts` (új), `query.ts`, `services/garments.ts`, `ui/{badge,table,card,page-header,icons}.tsx`, `layout/{sidebar,topbar,bottom-nav}.tsx`, `globals.css`
+- **Miért:** a novemberi pont „a ruhák aktuális státuszának megjelenítése” eddig a **tárolt** `status` mezőre épült, ezért egy lejárt határidő nem jelent meg „Lejárt”-ként. Emellett a fejlesztő kérése: a felület ne nézzen ki sablonosan.
+- **Funkcionális változás:** új `src/lib/status.ts` (`isOverdue`, `effectiveStatus`, `isOut`). A lista, az összesítő, a szűrő és a quick filter mostantól a **számított** állapotot használja – a „lejárt” nem tárolt adat (`docs/adatbazis.md` elve szerint).
+- **Design:** `--radius-sm/md = 0`; jelvények kitöltött pirula helyett **bal oldali vonal + szín**; a címek **serif** (`--font-serif`), a kódok **monospace** (`font-mono`); táblázat fejléc 2 px vonal + kis nagybetűs címke; oldalsáv **ikonok nélkül**, bal oldali jelölőcsíkkal; mobil középső gomb szögletes; „⋯” helyett szöveg; márkajel rozetta helyett **serif monogram**; `backdrop-blur` és háttérminta eltávolítva.
+- **Ellenőrzés:** `tsc` 0 hiba · `eslint` 0 probléma · **75/75 teszt** (3 új a számított lejárt állapotra) · `next build` sikeres · éles szerveren: `/attekintes`, `/ruhak`, `/ruhak?statusz=overdue` (találat: igen), `/ruhak/uj`, `/kiadas`, `/kiadas?ful=vissza&q=csizma` (találat: igen), `/tagok`, `/naplo`, `/beallitasok/testreszabes` → mind **200**.
+- **Nincs commitolva** (AGENTS.md 14. pont).
+
+
 - **Adat:** `field_settings` az adattárban (`docs/adatbazis.md`), gyári alapértékek a `src/lib/fields.ts`-ben; `withDefaults()` pótolja a hiányzó sorokat (régi adatfájl).
 - **Új fájlok:** `src/lib/fields.ts`, `src/server/services/settings.ts` + `settings.schema.ts`, `src/server/actions/settings.actions.ts`, `src/components/ruhak/garment-fields.tsx`, `src/app/(app)/beallitasok/testreszabes/page.tsx`.
 - **Átírt:** `ruhak/uj`, `ruhak/[kod]/szerkesztes` (közös `GarmentFields`), `ruhak/[kod]` (a látható mezők és a saját címkék), `naplo` (mezőnevek + igen/nem), `nav`, `hu.ts`, `types.ts`, `permissions.ts` (`settings:write`, csak admin).

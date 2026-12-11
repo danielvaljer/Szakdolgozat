@@ -2,6 +2,7 @@ import { nextInventoryCode, splitInventoryCode } from "@/lib/code";
 import { ON_LOAN_STATUSES } from "@/lib/options";
 import { requirePermission } from "@/lib/permissions";
 import { fail, ok, type Result } from "@/lib/result";
+import { effectiveStatus } from "@/lib/status";
 import type { Actor, FieldSetting, Garment, GarmentFieldKey, Loan } from "@/lib/types";
 import { addLog, diffChanges } from "@/server/db/audit";
 import { mutateDb, readDb } from "@/server/db/store";
@@ -91,14 +92,16 @@ export interface GarmentStats {
   repair: number;
 }
 
-/** Az áttekintés számai: ugyanaz a számítás, mint a listánál, csak összesítve. */
+/** Az áttekintés számai: a „lejárt” itt is számított, nem a tárolt mező. */
 export function garmentStats(items: readonly Garment[]): GarmentStats {
+  const statuses = items.map((item) => effectiveStatus(item));
+
   return {
     total: items.length,
-    available: items.filter((item) => item.status === "available").length,
-    loaned: items.filter((item) => item.status === "loaned").length,
-    overdue: items.filter((item) => item.status === "overdue").length,
-    repair: items.filter((item) => item.status === "repair").length,
+    available: statuses.filter((status) => status === "available").length,
+    loaned: statuses.filter((status) => status === "loaned").length,
+    overdue: statuses.filter((status) => status === "overdue").length,
+    repair: statuses.filter((status) => status === "repair").length,
   };
 }
 

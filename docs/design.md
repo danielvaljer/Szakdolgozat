@@ -5,7 +5,9 @@
 ## Alapelvek
 
 - **Egy igazságforrás:** minden szín, sugár és árnyék a `src/app/globals.css` fájlban van (`:root` + `.dark` + `@theme inline`). A komponensekben nincs `dark:` feltétel és nincs tetszőleges pixelérték (`mt-[13px]` tilos).
-- **Szögletes forma:** 2–3 px-es sarkok, bal oldali `accent` jelölőcsík az aktív menüponton, felső `accent` csík az összesítő kártyákon, nincs háttérminta/gradiens.
+- **Szögletes forma, nulla kerekítés:** `--radius-sm/md = 0`. Nincs pirula-jelvény (a jelvény bal oldali vonal), nincs lekerekített mobil gomb, nincs háttérminta, nincs elmosás (`backdrop-blur`).
+- **Nyomtatott katalógus tipográfia:** a címsorok **serif** (`font-serif`, rendszerbetű – nincs letöltés), az azonosítók (`ING-0042`) **monospace** (`font-mono`), a számok tabulárisak. A táblázat fejléce 2 px vonal + kis nagybetűs címke, a sorok hajszálvonalasak.
+- **Kevés jel, kevés ikon:** az oldalsáv szöveges (nincs ikon), a rendezés apró háromszöggel vagy vékony vonallal jelzett, a mobil „Több” gomb szöveges. Ikon csak ott, ahol egyedül is érthető műveletet jelöl (téma, keresés).
 - **Csak a kivételek kapnak színt:** „Kiadható” = semleges jelvény. Színes jelvény csak figyelemfelhívásra: kiadva (`info`), lejárt (`warning`), elveszett (`danger`), új (`success`).
 - **Rendszerbetűk:** nincs webfont, nulla hálózati kérés, tökéletes magyar `ő`/`ű`.
 - **Egy fájl = egy fogalom:** `ui/badge.tsx` (minden jelvény), `ui/form.tsx` (űrlapelemek), `ruhak/garment-filters.tsx` (szűrők), `ruhak/garment-table.tsx` (lista + lapozás).

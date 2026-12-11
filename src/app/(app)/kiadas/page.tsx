@@ -86,7 +86,7 @@ export default async function LoansPage({
           role="tab"
           aria-selected={tab === "issue"}
           className={cn(
-            "rounded-[2px] px-4 py-2 text-sm font-medium transition-colors",
+            "px-4 py-2 text-sm font-medium transition-colors",
             tab === "issue" ? "bg-accent text-on-accent" : "text-ink-muted hover:text-ink",
           )}
         >
@@ -97,7 +97,7 @@ export default async function LoansPage({
           role="tab"
           aria-selected={tab === "return"}
           className={cn(
-            "rounded-[2px] px-4 py-2 text-sm font-medium transition-colors",
+            "px-4 py-2 text-sm font-medium transition-colors",
             tab === "return" ? "bg-accent text-on-accent" : "text-ink-muted hover:text-ink",
           )}
         >

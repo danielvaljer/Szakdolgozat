@@ -85,8 +85,7 @@ export function BottomNav({ role }: { role: Role }) {
                 aria-expanded={moreOpen}
                 className="flex h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] text-ink-muted"
               >
-                <span className="text-lg leading-none">⋯</span>
-                {t.nav.tobb}
+                <span className="text-ink-muted">{t.nav.tobb}</span>
               </button>
             </li>
           ) : null}

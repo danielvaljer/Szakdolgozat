@@ -30,7 +30,7 @@ export function Topbar({ actor }: { actor: Actor }) {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur lg:px-6">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b-2 border-line bg-canvas px-4 lg:px-6">
       <div className="flex min-w-0 items-center gap-2.5">
         <BrandMark className="size-7 lg:hidden" />
         <p className="truncate text-sm font-medium text-ink">{titleFor(pathname)}</p>
