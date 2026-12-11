@@ -84,6 +84,13 @@ export function parseGarmentQuery(params: RawSearchParams): GarmentQuery {
  * Ékezet- és kisbetű-független keresés: a magyar felhasználó „melleny”-t is beírhat,
  * és a találat megjelenik. (Az adatbázisban ezt a pg_trgm index fogja támogatni.)
  */
+export function matchesWords(haystack: string, query: string): boolean {
+  const needle = fold(query).trim();
+  if (!needle) return true;
+  const text = fold(haystack);
+  return needle.split(/\s+/).every((word) => text.includes(word));
+}
+
 export function fold(value: string): string {
   return value
     .toLowerCase()
@@ -137,20 +144,18 @@ export function filterGarments(
     }
 
     if (needle) {
-      const haystack = fold(
-        [
-          item.inventoryCode,
-          item.typeCode,
-          context.typeName(item.typeCode),
-          context.regionName(item.regionSlug),
-          item.label ?? "",
-          item.size ?? "",
-          item.color ?? "",
-          item.notes ?? "",
-          item.loanedTo ?? "",
-        ].join(" "),
-      );
-      if (!haystack.includes(needle)) return false;
+      const haystack = [
+        item.inventoryCode,
+        item.typeCode,
+        context.typeName(item.typeCode),
+        context.regionName(item.regionSlug),
+        item.label ?? "",
+        item.size ?? "",
+        item.color ?? "",
+        item.notes ?? "",
+        item.loanedTo ?? "",
+      ].join(" ");
+      if (!matchesWords(haystack, needle)) return false;
     }
 
     return true;

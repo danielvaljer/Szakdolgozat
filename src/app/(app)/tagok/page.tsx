@@ -9,7 +9,7 @@ import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { formatDate, formatNumber } from "@/lib/format";
 import { t } from "@/lib/i18n/hu";
 import { can } from "@/lib/permissions";
-import { fold, readParam, type RawSearchParams } from "@/lib/query";
+import { matchesWords, readParam, type RawSearchParams } from "@/lib/query";
 import { getActor } from "@/server/auth/session";
 import { garmentsForMember } from "@/server/services/garments";
 import { listMembers } from "@/server/services/members";
@@ -25,12 +25,13 @@ export default async function MembersPage({
 
   const params = await searchParams;
   const search = readParam(params, "q").trim();
-  const needle = fold(search);
-
   const members = listMembers();
-  const rows = members.filter((member) =>
-    needle ? fold(`${member.name} ${member.email} ${member.id}`).includes(needle) : true,
-  );
+  const rows = members.filter((member) => {
+    const ownedText = garmentsForMember(member.id)
+      .map((g) => `${g.inventoryCode} ${g.label ?? ""}`)
+      .join(" ");
+    return matchesWords(`${member.name} ${member.email} ${member.phone} ${member.id} ${ownedText}`, search);
+  });
 
   return (
     <>

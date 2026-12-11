@@ -321,6 +321,31 @@ A fejlesztő visszajelzése: „összeszervezettebb kód kellene az átlátható
 
 - **Cél:** a fejlesztő kérése – „a testreszabásnak is legyen felülete”.
 - **Mit tud:** mezőnként **címke** (átnevezhető), **látható**, **kötelező**, **sorrend**. A „látható” és „kötelező” nem kozmetika: a ruha-szolgáltatás a beállításból ellenőriz (`fieldRequired`), a rejtett mező értékét pedig nem is tárolja.
+
+---
+
+# 2026-11-09 – Novemberi funkciók (kiadás–visszavétel, naplószűrés) és dokumentáció egyszerűsítése
+
+- **Menet:** Cline (Claude) · kód + teszt + dokumentáció · `src/server/services/loans.ts`, `src/server/actions/loan.actions.ts`, `src/components/kiadas/loan-panels.tsx`, `src/app/(app)/kiadas/page.tsx`, `src/app/(app)/naplo/page.tsx`, `docs/*`, `README.md`
+- **Cél:** a novemberi tématerv megvalósítása (több ruha kiadása, visszavétel állapot- és sérülésrögzítéssel, napló szűrése műveletre/tárgyra), valamint a dokumentáció rövidítése a könnyebb védhetőség érdekében.
+
+---
+
+# 2026-11-09 – Szögletesebb design, többszavas keresés, mobil túlcsordulás javítása
+
+- **Menet:** Cline (Claude) · design + kód + teszt · `globals.css`, `sidebar.tsx`, `bottom-nav.tsx`, `app-shell.tsx`, `card.tsx`, `garment-filters.tsx`, `query.ts`, `kiadas/page.tsx`, `tagok/page.tsx`, `log.ts`
+- **Cél:** kevésbé sablonos, szögletesebb megjelenés; mobilon (Firefox) az oldalirányú görgetés megszüntetése; többszavas keresés minden listán.
+- **Változások:**
+  - `--radius-sm` 6 → 2 px, `--radius-md` 10 → 3 px; háttér-szövés minta kivéve (tiszta vászon); aktív menüpont bal oldali `border-l-2` csíkkal; statisztika-kártya felső `border-t-2` kiemeléssel; mobil középső gomb szögletes.
+  - Mobil túlcsordulás: a keresősáv `min-w-[220px]` és a `150px`-es szűrők kifolytak keskeny mobilon → rácsos tördelés (`basis-[calc(50%-0.25rem)]`, `w-full sm:...`), `min-w-0` a flex konténereken és `overflow-x-clip` a gyökéren.
+  - Keresés: közös `matchesWords(haystack, query)` – több szóra, tetszőleges sorrendben, ékezet nélkül talál (pl. `varga csizma`) a ruháknál, kiadás/visszavételnél, tagoknál és a naplóban is.
+- **Ellenőrzés:** `tsc` 0 hiba · `eslint` 0 probléma · **72/72 teszt** (1 új a többszavas keresésre) · `next build` sikeres.
+- **Nincs commitolva** (AGENTS.md 14. pont).
+
+- **Törölt:** `src/components/ui/coming-soon.tsx` (minden helykitöltő oldal elkészült).
+- **Ellenőrzés:** `tsc` 0 hiba · `eslint` 0 probléma · **71/71 teszt** (6 új a kiadás–visszavételre) · `next build` sikeres · éles szerveren HTTP-vel végigpróbálva a teljes kiadás (`303 /kiadas?ok=issue`) → visszavétel (`303 /kiadas?ful=vissza&ok=return`) → napló (`?targy=...`) lánc.
+- **Nincs commitolva** (AGENTS.md 14. pont).
+
 - **Adat:** `field_settings` az adattárban (`docs/adatbazis.md`), gyári alapértékek a `src/lib/fields.ts`-ben; `withDefaults()` pótolja a hiányzó sorokat (régi adatfájl).
 - **Új fájlok:** `src/lib/fields.ts`, `src/server/services/settings.ts` + `settings.schema.ts`, `src/server/actions/settings.actions.ts`, `src/components/ruhak/garment-fields.tsx`, `src/app/(app)/beallitasok/testreszabes/page.tsx`.
 - **Átírt:** `ruhak/uj`, `ruhak/[kod]/szerkesztes` (közös `GarmentFields`), `ruhak/[kod]` (a látható mezők és a saját címkék), `naplo` (mezőnevek + igen/nem), `nav`, `hu.ts`, `types.ts`, `permissions.ts` (`settings:write`, csak admin).

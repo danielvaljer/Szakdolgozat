@@ -80,6 +80,9 @@ export interface Loan {
   returnedAt: string | null;
   /** Határozatlan lehet: a kiadás alapesetben nem jár le. */
   dueAt: string | null;
+  conditionOut?: GarmentCondition;
+  conditionIn?: GarmentCondition | null;
+  notes?: string | null;
 }
 
 /** A ruha űrlap testreszabható mezői. A típus és a tájegység mindig kötelező, ezért nincs itt. */
@@ -97,9 +100,9 @@ export interface FieldSetting {
 }
 
 /** Amit a napló rögzít: ki, mikor, mit, mitől meddig. */
-export type EntityKind = "garment" | "member" | "garmentType" | "region" | "auth" | "settings";
+export type EntityKind = "garment" | "member" | "garmentType" | "region" | "auth" | "settings" | "loan";
 
-export type LogAction = "create" | "update" | "delete" | "deactivate" | "activate" | "login";
+export type LogAction = "create" | "update" | "delete" | "deactivate" | "activate" | "login" | "loan" | "return";
 
 export interface LogChange {
   /** Mezőkulcs – a magyar címke a szótárból jön. */

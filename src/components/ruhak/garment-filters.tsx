@@ -59,7 +59,7 @@ export function GarmentFilters({ query, types, regions }: GarmentFiltersProps) {
       {query.stock ? <input type="hidden" name="keszlet" value={query.stock} /> : null}
 
       <div className="flex flex-wrap items-end gap-2">
-        <div className="min-w-[220px] flex-1">
+        <div className="w-full min-w-0 sm:min-w-[220px] sm:flex-1">
           <Label htmlFor="q">{t.common.search}</Label>
           <LiveSearch
             id="q"
@@ -69,7 +69,7 @@ export function GarmentFilters({ query, types, regions }: GarmentFiltersProps) {
           />
         </div>
 
-        <div className="w-[150px]">
+        <div className="min-w-0 flex-1 basis-[calc(50%-0.25rem)] sm:flex-none sm:basis-auto sm:w-[150px]">
           <Label htmlFor="tipus">{t.columns.type}</Label>
           <Select id="tipus" name="tipus" defaultValue={query.typeCode} onChange={submitOnChange}>
             <option value="">{t.common.all}</option>
@@ -81,7 +81,7 @@ export function GarmentFilters({ query, types, regions }: GarmentFiltersProps) {
           </Select>
         </div>
 
-        <div className="w-[150px]">
+        <div className="min-w-0 flex-1 basis-[calc(50%-0.25rem)] sm:flex-none sm:basis-auto sm:w-[150px]">
           <Label htmlFor="tajegyseg">{t.columns.region}</Label>
           <Select id="tajegyseg" name="tajegyseg" defaultValue={query.regionSlug} onChange={submitOnChange}>
             <option value="">{t.common.all}</option>
@@ -93,7 +93,7 @@ export function GarmentFilters({ query, types, regions }: GarmentFiltersProps) {
           </Select>
         </div>
 
-        <div className="w-[150px]">
+        <div className="w-full sm:w-[150px]">
           <Label htmlFor="statusz">{t.columns.status}</Label>
           <Select id="statusz" name="statusz" defaultValue={query.status} onChange={submitOnChange}>
             <option value="">{t.common.all}</option>
@@ -181,7 +181,7 @@ export function QuickFilter({ query, counts }: { query: GarmentQuery; counts: St
         {t.garments.stockFilter}
       </span>
       <div
-        className="inline-flex rounded-sm border border-line bg-surface p-0.5"
+        className="flex max-w-full flex-wrap rounded-sm border border-line bg-surface p-0.5"
         role="group"
         aria-label={t.garments.stockFilter}
       >
@@ -193,7 +193,7 @@ export function QuickFilter({ query, counts }: { query: GarmentQuery; counts: St
               href={`/ruhak${buildQueryString(query, { stock: option.value, page: 1 })}`}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 text-sm transition-colors",
+                "flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-sm transition-colors",
                 active
                   ? "bg-accent text-on-accent"
                   : "text-ink-muted hover:bg-surface-muted hover:text-ink",

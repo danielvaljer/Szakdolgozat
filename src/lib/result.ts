@@ -18,7 +18,12 @@ export type ErrorKey =
   | "regionRequired"
   | "onLoan"
   | "inUse"
-  | "fieldRequired";
+  | "fieldRequired"
+  | "memberInactive"
+  | "noGarmentSelected"
+  | "garmentNotAvailable"
+  | "invalidDueDate"
+  | "loanNotOpen";
 
 export function ok<T>(value: T): Result<T> {
   return { ok: true, value };

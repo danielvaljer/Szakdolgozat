@@ -15,10 +15,10 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2.5 rounded-sm px-3 py-2 text-sm transition-colors",
+        "flex items-center gap-2.5 border-l-2 px-3 py-2 text-sm transition-colors",
         active
-          ? "bg-accent/10 font-medium text-ink"
-          : "text-ink-muted hover:bg-surface-muted hover:text-ink",
+          ? "border-accent bg-surface-muted font-medium text-ink"
+          : "border-transparent text-ink-muted hover:bg-surface-muted/60 hover:text-ink",
       )}
     >
       <Icon width={18} height={18} className={active ? "text-accent" : undefined} />
@@ -34,7 +34,7 @@ export function Sidebar({ role }: { role: Role }) {
   const settings = visibleNav(settingsNav, role);
 
   return (
-    <aside className="hidden border-r border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col">
+    <aside className="hidden border-r-2 border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col">
       <div className="flex h-14 items-center gap-2.5 border-b border-line px-4">
         <BrandMark className="size-7" />
         <div className="leading-tight">

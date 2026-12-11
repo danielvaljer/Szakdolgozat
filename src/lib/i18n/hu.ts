@@ -27,7 +27,7 @@ export const t = {
   },
   common: {
     search: "Keresés",
-    searchPlaceholder: "Azonosító, megnevezés, méret…",
+    searchPlaceholder: "Kód, típus, tájegység, név (több szóval is)…",
     filters: "Szűrők",
     clearFilters: "Szűrők törlése",
     all: "Összes",
@@ -169,6 +169,11 @@ export const t = {
     codeMismatch: "A kézi azonosító előtagja nem egyezik a kiválasztott típussal.",
     inUse: "A kijelölt elemek egy része használatban van, ezért nem törölhető.",
     fieldRequired: "Egy kötelező mező nincs kitöltve.",
+    memberInactive: "Inaktív tagnak nem adható ki ruha.",
+    noGarmentSelected: "Válasszon legalább egy ruhát.",
+    garmentNotAvailable: "A kiválasztott ruhák egyike jelenleg nem kiadható.",
+    invalidDueDate: "A határidő nem lehet korábbi a mai napnál.",
+    loanNotOpen: "Ez a kölcsönzés már le van zárva.",
   },
   log: {
     title: "Napló",
@@ -191,6 +196,8 @@ export const t = {
       deactivate: "Deaktiválás",
       activate: "Aktiválás",
       login: "Belépés",
+      loan: "Kiadás",
+      return: "Visszavétel",
     },
     entity: {
       garment: "Ruha",
@@ -199,7 +206,10 @@ export const t = {
       region: "Tájegység",
       auth: "Munkamenet",
       settings: "Mezőbeállítás",
+      loan: "Kölcsönzés",
     },
+    allActions: "Minden művelet",
+    targetFilter: "Tárgy",
   },
   taxonomy: {
     typesTitle: "Ruhatípusok",
@@ -248,32 +258,32 @@ export const t = {
     doneEmpty: "Minden adat törölve.",
   },
 
-  placeholder: {
-    title: "Ez a képernyő a következő szakaszban készül el",
-    body: "A helye és a navigációja már megvan, így a rendszer felépítése most is látható.",
-  },
-  /** Az elkészülő képernyők tartalma – hogy a képernyőfájlok ne tartalmazzanak szöveget. */
-  comingSoon: {
-    kiadas: {
-      title: "Kiadás / Visszavétel",
-      phase: "Novemberi szakasz – kiadás-visszavétel és naplózás",
-      points: [
-        "Egy folyamatban több ruha kiadása egy tagnak, kód beolvasásával vagy kereséssel.",
-        "Visszavételkor az állapot rögzítése, sérülés megjegyzéssel.",
-        "Minden művelet bekerül a naplóba (ki, mikor, mit, előtte/utána).",
-        "Lejárt határidők kiemelése és a ruhák aktuális státuszának követése.",
-      ],
-    },
-    naplo: {
-      title: "Napló",
-      phase: "Novemberi szakasz – teljes műveleti naplózás",
-      points: [
-        "Minden írási művelet naplózva: ki, mikor, mit, milyen értékről milyenre.",
-        "Szűrés műveletre, felhasználóra, tárgyra (pl. egy ruha teljes története) és dátumra.",
-        "Egy naplóbejegyzésnél az előtte/utána állapot összevetése.",
-        "A napló nem módosítható és nem törölhető – ez a rendszer bizonyítéka.",
-      ],
-    },
+  loans: {
+    title: "Kiadás és visszavétel",
+    subtitle: "Ruhák kiadása tagoknak és visszavételük állapotrögzítéssel",
+    tabIssue: "Kiadás",
+    tabReturn: "Visszavétel",
+    selectMember: "Tag kiválasztása",
+    dueAt: "Határidő (nem kötelező)",
+    dueAtHint: "Üresen hagyva a kiadás határozatlan idejű.",
+    availableGarments: "Kiadható ruhák",
+    noAvailable: "Nincs kiadható ruha a szűrésre.",
+    issueSubmit: "Kijelöltek kiadása",
+    openLoans: "Kiadott ruhák",
+    noOpenLoans: "Jelenleg nincs kiadott ruha.",
+    loanedAt: "Kiadva",
+    returnedAt: "Visszavéve",
+    conditionIn: "Állapot visszavételkor",
+    outcome: "Kimenetel",
+    outcomeAvailable: "Raktárba (kiadható)",
+    outcomeRepair: "Javításra vár",
+    outcomeLost: "Elveszett",
+    damageNotes: "Megjegyzés / sérülés",
+    returnSubmit: "Visszavétel",
+    doneIssue: "A ruhák kiadása rögzítve.",
+    doneReturn: "A visszavétel rögzítve.",
+    searchGarments: "Kód, típus vagy jellemző…",
+    searchLoans: "Kód, típus, tájegység vagy tag neve (pl. varga csizma)…",
   },
 } as const;
 

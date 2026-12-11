@@ -16,12 +16,12 @@ function BottomLink({ item, active }: { item: NavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-14 flex-col items-center justify-center gap-0.5 text-[11px]",
+        "flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[11px]",
         active ? "text-accent" : "text-ink-muted",
       )}
     >
       <Icon width={20} height={20} />
-      {item.label}
+      <span className="max-w-full truncate">{item.label}</span>
     </Link>
   );
 }
@@ -59,19 +59,19 @@ export function BottomNav({ role }: { role: Role }) {
         <ul className="grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
           {targets.map((item) =>
             item.href === primaryActionHref ? (
-              <li key={item.href}>
+              <li key={item.href} className="min-w-0">
                 <Link
                   href={item.href}
-                  className="flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] text-accent"
+                  className="flex h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px] text-accent"
                 >
-                  <span className="grid size-9 place-items-center rounded-full bg-accent text-on-accent">
+                  <span className="grid size-9 place-items-center rounded-sm bg-accent text-on-accent">
                     <item.icon width={20} height={20} />
                   </span>
-                  <span className="text-ink-muted">{item.label}</span>
+                  <span className="max-w-full truncate text-ink-muted">{item.label}</span>
                 </Link>
               </li>
             ) : (
-              <li key={item.href}>
+              <li key={item.href} className="min-w-0">
                 <BottomLink item={item} active={isActive(pathname, item.href)} />
               </li>
             ),

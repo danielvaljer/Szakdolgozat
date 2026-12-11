@@ -39,8 +39,8 @@ export interface StatCardProps {
 
 export function StatCard({ label, value, hint, valueClassName }: StatCardProps) {
   return (
-    <div className="rounded-md border border-line bg-surface px-4 py-3">
-      <p className="text-sm text-ink-muted">{label}</p>
+    <div className="rounded-md border border-line border-t-2 border-t-accent bg-surface px-4 py-3">
+      <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">{label}</p>
       <p className={cn("mt-1 text-2xl font-semibold tabular-nums", valueClassName)}>{value}</p>
       {hint ? <p className="mt-0.5 text-xs text-ink-muted">{hint}</p> : null}
     </div>

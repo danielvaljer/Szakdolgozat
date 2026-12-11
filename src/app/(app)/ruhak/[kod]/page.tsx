@@ -169,8 +169,11 @@ export default async function GarmentDetailPage({
           <Card>
             <CardHeader title={t.common.actions} />
             <CardBody className="flex flex-col gap-2">
-              <Link href="/kiadas" className={buttonClass("primary", "md", "justify-start")}>
-                {t.dashboard.newLoan}
+              <Link
+                href={isLoaned ? `/kiadas?ful=vissza&q=${garment.inventoryCode}` : `/kiadas?q=${garment.inventoryCode}`}
+                className={buttonClass("primary", "md", "justify-start")}
+              >
+                {isLoaned ? t.loans.tabReturn : t.dashboard.newLoan}
               </Link>
               <Link href={`/naplo?targy=${garment.inventoryCode}`} className={buttonClass("ghost", "md", "justify-start")}>
                 {t.nav.naplo}

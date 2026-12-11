@@ -107,9 +107,9 @@ export default function DashboardPage() {
               <IconSwap width={18} height={18} />
               {t.dashboard.newLoan}
             </Link>
-            <Link href="/kiadas" className={buttonClass("secondary", "md", "justify-start")}>
+            <Link href="/kiadas?ful=vissza" className={buttonClass("secondary", "md", "justify-start")}>
               <IconScan width={18} height={18} />
-              {t.dashboard.scan}
+              {t.loans.tabReturn}
             </Link>
           </CardBody>
         </Card>

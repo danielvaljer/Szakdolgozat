@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { buttonClass } from "@/components/ui/button";
+import { Select } from "@/components/ui/form";
 import { LiveSearch } from "@/components/ui/live-search";
 import { PageHeader } from "@/components/ui/page-header";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
@@ -7,12 +9,24 @@ import { formatDateTime } from "@/lib/format";
 import { t } from "@/lib/i18n/hu";
 import { can } from "@/lib/permissions";
 import { readParam, type RawSearchParams } from "@/lib/query";
+import type { LogAction } from "@/lib/types";
 import { getActor } from "@/server/auth/session";
-import { searchLog } from "@/server/services/log";
+import { filterLog } from "@/server/services/log";
+
+const LOG_ACTIONS: readonly LogAction[] = [
+  "create",
+  "update",
+  "delete",
+  "loan",
+  "return",
+  "activate",
+  "deactivate",
+  "login",
+];
 
 /**
  * Tevékenységnapló. Csak olvasható: minden írási művelet ide kerül
- * (ki, mikor, mit, mitől meddig). A részletes szűrés a novemberi szakaszban jön.
+ * (ki, mikor, mit, mitől meddig). Szűrhető szövegre, műveletre és tárgyra (`?targy=`).
  */
 export default async function LogPage({
   searchParams,
@@ -22,25 +36,52 @@ export default async function LogPage({
   const actor = await getActor();
   if (!actor || !can(actor.role, "log:read")) redirect("/attekintes");
 
-  const search = readParam(await searchParams, "q").trim();
-  const entries = searchLog(search);
+  const params = await searchParams;
+  const search = readParam(params, "q").trim();
+  const target = readParam(params, "targy").trim();
+  const rawAction = readParam(params, "muvelet");
+  const action = LOG_ACTIONS.includes(rawAction as LogAction) ? (rawAction as LogAction) : "";
+
+  const entries = filterLog({ search, action, target });
 
   return (
     <>
-      <PageHeader
-        title={t.log.title}
-        description={`${entries.length} · ${t.log.subtitle}`}
-      />
+      <PageHeader title={t.log.title} description={`${entries.length} · ${t.log.subtitle}`} />
 
-      <form action="/naplo" method="get" className="mb-3 rounded-md border border-line bg-surface p-3">
+      <form action="/naplo" method="get" className="mb-3 flex flex-wrap items-end gap-2 rounded-md border border-line bg-surface p-3">
+        {target ? <input type="hidden" name="targy" value={target} /> : null}
         <LiveSearch
           id="q"
-          className="max-w-[420px]"
+          className="min-w-[220px] flex-1"
           defaultValue={search}
           placeholder={t.log.searchPlaceholder}
           ariaLabel={t.common.search}
         />
+        <div className="w-[170px]">
+          <Select id="muvelet" name="muvelet" defaultValue={action} aria-label={t.log.columns.action}>
+            <option value="">{t.log.allActions}</option>
+            {LOG_ACTIONS.map((item) => (
+              <option key={item} value={item}>
+                {t.log.action[item]}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <button type="submit" className={buttonClass("secondary")}>
+          {t.common.filters}
+        </button>
+        {search || action || target ? (
+          <Link href="/naplo" className={buttonClass("ghost")}>
+            {t.common.clearFilters}
+          </Link>
+        ) : null}
       </form>
+
+      {target ? (
+        <p className="mb-3 text-xs text-ink-muted">
+          {t.log.targetFilter}: <strong className="text-ink">{target}</strong>
+        </p>
+      ) : null}
 
       {entries.length === 0 ? (
         <p className="rounded-md border border-line bg-surface p-4 text-sm text-ink-muted">

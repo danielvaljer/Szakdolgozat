@@ -5,6 +5,7 @@ import {
   defaultGarmentQuery,
   filterGarments,
   fold,
+  matchesWords,
   paginate,
   parseGarmentQuery,
   sortGarments,
@@ -207,5 +208,22 @@ describe("határozatlan kiadási határidő", () => {
   it("a határidő nélküli kiadás is a kiadottak között van", () => {
     const out = filterGarments(rows, { ...defaultGarmentQuery, stock: "kiadva" });
     expect(out).toHaveLength(2);
+  });
+
+  it("több szóra külön-külön, tetszőleges sorrendben is talál", () => {
+    const context = {
+      typeName: (code: string) => (code === "CSI" ? "Csizma" : code),
+      regionName: (slug: string) => (slug === "paloc" ? "Palóc" : slug),
+    };
+    const items = [
+      garment({ inventoryCode: "CSI-0001", typeCode: "CSI", regionSlug: "paloc", loanedTo: "Varga Anna" }),
+      garment({ inventoryCode: "ING-0002", typeCode: "ING", regionSlug: "paloc", loanedTo: "Varga Anna" }),
+    ];
+
+    const found = filterGarments(items, { ...defaultGarmentQuery, search: "varga csizma" }, context);
+    expect(found).toHaveLength(1);
+    expect(found[0]?.inventoryCode).toBe("CSI-0001");
+    expect(matchesWords("Csizma · Palóc · Varga Anna", "paloc varga")).toBe(true);
+    expect(matchesWords("Csizma · Palóc", "paloc ing")).toBe(false);
   });
 });

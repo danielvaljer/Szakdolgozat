@@ -4,9 +4,11 @@ import path from "node:path";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Actor } from "@/lib/types";
 import { resetDb } from "@/server/db/store";
-import { listLog } from "@/server/services/log";
+import { filterLog, listLog } from "@/server/services/log";
 import { createGarment, deleteGarment, getGarment, listGarments, updateGarment } from "./garments";
 import { emptyDatabase, resetDatabase } from "./database";
+import { issueLoans, listOpenLoans, returnLoan } from "./loans";
+import { setMemberActive } from "./members";
 import { listFieldSettings, updateFieldSettings } from "./settings";
 import {
   createGarmentType,
@@ -294,6 +296,102 @@ describe("mezőbeállítások (testreszabás felület)", () => {
       fields: listFieldSettings().map((field) => ({ ...field })),
     });
 
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe("forbidden");
+  });
+});
+
+describe("kiadás és visszavétel (november)", () => {
+  it("több ruha kiadható egyszerre, és bekerül a naplóba", () => {
+    const available = listGarments().filter((item) => item.status === "available").slice(0, 2);
+    const codes = available.map((item) => item.inventoryCode);
+
+    const issued = issueLoans(admin, { memberId: "M-0001", inventoryCodes: codes, dueAt: null });
+    expect(issued.ok).toBe(true);
+    if (!issued.ok) return;
+    expect(issued.value).toHaveLength(2);
+
+    for (const code of codes) {
+      expect(getGarment(code)?.status).toBe("loaned");
+    }
+
+    const logEntries = filterLog({ action: "loan" });
+    expect(logEntries.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("nem kiadható vagy már kiadott ruha esetén elutasítja az egész kérést", () => {
+    const loaned = listGarments().find((item) => item.status === "loaned");
+    const available = listGarments().find((item) => item.status === "available");
+    if (!loaned || !available) throw new Error("hiányzik mintaadat");
+
+    const result = issueLoans(admin, {
+      memberId: "M-0001",
+      inventoryCodes: [available.inventoryCode, loaned.inventoryCode],
+      dueAt: null,
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe("garmentNotAvailable");
+    /* Az első ruha sem mehet ki, ha a második hibás. */
+    expect(getGarment(available.inventoryCode)?.status).toBe("available");
+  });
+
+  it("inaktív tagnak nem adható ki ruha", () => {
+    setMemberActive(admin, "M-0001", false);
+    const available = listGarments().find((item) => item.status === "available");
+    if (!available) throw new Error("nincs kiadható ruha");
+
+    const result = issueLoans(admin, {
+      memberId: "M-0001",
+      inventoryCodes: [available.inventoryCode],
+      dueAt: null,
+    });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toBe("memberInactive");
+  });
+
+  it("visszavételnél állítja az állapotot, kimenetelt és naplóz", () => {
+    const open = listOpenLoans()[0];
+    if (!open) throw new Error("nincs nyitott kölcsönzés");
+
+    const returned = returnLoan(admin, {
+      loanId: open.id,
+      conditionIn: "damaged",
+      outcome: "repair",
+      notes: "Szakadt ujj",
+    });
+
+    expect(returned.ok).toBe(true);
+    const garment = getGarment(open.inventoryCode);
+    expect(garment?.status).toBe("repair");
+    expect(garment?.condition).toBe("damaged");
+    expect(garment?.loanedTo).toBeNull();
+
+    const byTarget = filterLog({ target: open.inventoryCode, action: "return" });
+    expect(byTarget).toHaveLength(1);
+    expect(byTarget[0]?.changes.some((change) => change.field === "notes")).toBe(true);
+  });
+
+  it("már lezárt kölcsönzés nem vehető vissza újra", () => {
+    const open = listOpenLoans()[0];
+    if (!open) throw new Error("nincs nyitott kölcsönzés");
+
+    expect(returnLoan(admin, { loanId: open.id, conditionIn: "good", outcome: "available", notes: null }).ok).toBe(true);
+    const second = returnLoan(admin, { loanId: open.id, conditionIn: "good", outcome: "available", notes: null });
+    expect(second.ok).toBe(false);
+    if (!second.ok) expect(second.error).toBe("loanNotOpen");
+  });
+
+  it("tag szerepkörrel sem kiadni, sem visszavenni nem lehet", () => {
+    const available = listGarments().find((item) => item.status === "available");
+    if (!available) throw new Error("nincs kiadható ruha");
+
+    const result = issueLoans(member, {
+      memberId: "M-0001",
+      inventoryCodes: [available.inventoryCode],
+      dueAt: null,
+    });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toBe("forbidden");
   });
